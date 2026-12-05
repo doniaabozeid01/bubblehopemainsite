@@ -32,7 +32,8 @@ $nav-laptop-max: 1379.98px;
 
   position: fixed;
   inset-inline: 0;
-  top: 0;
+  // Sits under the announcement strip, then rides up to the top as the page scrolls.
+  top: var(--announce-offset, 0px);
   z-index: 9500;
   padding: var(--nav-pad-y) var(--nav-pad-x);
   pointer-events: none;

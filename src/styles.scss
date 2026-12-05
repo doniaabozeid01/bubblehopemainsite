@@ -249,7 +249,10 @@ body {
 body.profile-modal-open,
 html.rabahni-promo-open,
 html.rabahni-promo-open body,
-body.rabahni-promo-open {
+body.rabahni-promo-open,
+html.bhapp-promo-open,
+html.bhapp-promo-open body,
+body.bhapp-promo-open {
   overflow: hidden !important;
   overscroll-behavior: none;
 }
@@ -659,3 +662,15 @@ body .toast-container {
   }
 }
 
+
+/* Hero flavour slide: animatable theme colours (lets the background glide between flavours) */
+@property --f-a {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f47524;
+}
+@property --f-b {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c8ebf1;
+}

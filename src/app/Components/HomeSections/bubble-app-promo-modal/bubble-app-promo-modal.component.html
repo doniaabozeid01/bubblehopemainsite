@@ -1,0 +1,79 @@
+<div
+  class="bhapp-scrim"
+  *ngIf="open"
+  #root
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="'home.bubbleAppPromo.headline' | translate"
+  (click)="dismiss()"
+>
+  <div class="bhapp-card" (click)="$event.stopPropagation()" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
+    <div class="bhapp-glow" aria-hidden="true"></div>
+    <div class="bhapp-confetti" aria-hidden="true">
+      <span *ngFor="let c of confetti" [class]="'c' + (c % 6)"></span>
+    </div>
+
+    <header class="bhapp-chrome">
+      <span class="bhapp-badge">{{ 'home.bubbleAppPromo.badge' | translate }}</span>
+
+      <button
+        type="button"
+        class="bhapp-skip"
+        (click)="dismiss()"
+        [attr.aria-label]="'home.bubbleAppPromo.skip' | translate"
+      >
+        <span class="bhapp-timer" aria-hidden="true">
+          <svg viewBox="0 0 44 44">
+            <circle class="bhapp-timer__track" cx="22" cy="22" r="18"></circle>
+            <circle
+              class="bhapp-timer__progress"
+              cx="22"
+              cy="22"
+              r="18"
+              [style.strokeDasharray]="circumference"
+              [style.strokeDashoffset]="dashOffset"
+            ></circle>
+          </svg>
+          <span class="bhapp-timer__sec">{{ secondsLabel }}</span>
+        </span>
+        <span class="bhapp-skip__label">{{ 'home.bubbleAppPromo.skip' | translate }}</span>
+        <span class="bhapp-skip__x" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="12" height="12"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+        </span>
+      </button>
+    </header>
+
+    <div class="bhapp-body">
+      <div class="bhapp-copy">
+        <img class="bhapp-logo" [src]="logoSrc" alt="Bubble Hope" />
+        <h2 class="bhapp-headline">{{ 'home.bubbleAppPromo.headline' | translate }}</h2>
+        <p class="bhapp-sub">{{ 'home.bubbleAppPromo.sub' | translate }}</p>
+
+        <div class="bhapp-actions">
+          <app-store-button class="bhapp-store-btn" (storeClick)="onStoreClick()"></app-store-button>
+        </div>
+
+        <p class="bhapp-foot">{{ 'home.bubbleAppPromo.footer' | translate }}</p>
+      </div>
+
+      <div class="bhapp-stage" aria-hidden="true">
+        <div class="bhapp-stage__orb"></div>
+        <div class="bhapp-float" *ngFor="let f of floats" [ngClass]="'bhapp-float--' + f.key">
+          <span class="bhapp-float__icon" [ngSwitch]="f.key">
+            <svg *ngSwitchCase="'order'" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+            <svg *ngSwitchCase="'points'" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1L12 2Z"/></svg>
+            <svg *ngSwitchCase="'offers'" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V7Zm6.3 8.7 6.4-6.4-1.4-1.4-6.4 6.4 1.4 1.4ZM9.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>
+          </span>
+          <span class="bhapp-float__text">
+            <strong>{{ 'home.bubbleAppPromo.floats.' + f.key + '.title' | translate }}</strong>
+            <small>{{ 'home.bubbleAppPromo.floats.' + f.key + '.sub' | translate }}</small>
+          </span>
+        </div>
+
+        <div class="bhapp-phone">
+          <img [src]="phoneSrc" alt="" draggable="false" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

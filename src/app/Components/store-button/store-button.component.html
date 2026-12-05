@@ -1,0 +1,22 @@
+<a
+  class="sb"
+  [class.sb--light]="variant === 'light'"
+  [class.sb--sm]="size === 'sm'"
+  [class.sb--ios]="platform === 'ios'"
+  [href]="url"
+  target="_blank"
+  rel="noopener"
+  [attr.aria-label]="('storeButton.download' | translate) + ' - ' + storeName"
+  (click)="storeClick.emit($event)"
+>
+  <span class="sb__chip" aria-hidden="true"><img [src]="icon" alt="" /></span>
+
+  <span class="sb__text">
+    <span class="sb__label">{{ (size === 'sm' ? 'storeButton.short' : 'storeButton.download') | translate }}</span>
+    <span class="sb__store" *ngIf="size !== 'sm'">{{ 'storeButton.via' | translate }} {{ storeName }}</span>
+  </span>
+
+  <svg class="sb__arrow" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h14m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</a>

@@ -1,13 +1,14 @@
 import {
+  AfterViewInit,
   ChangeDetectorRef,
   Component,
-  HostListener,
+  ElementRef,
+  NgZone,
   OnDestroy,
   OnInit,
   ViewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { CarouselComponent, OwlOptions, SlidesOutputData } from 'ngx-owl-carousel-o';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/services/api.service';
 import { LanguageService } from 'src/app/services/language.service';
@@ -18,42 +19,21 @@ import { toWebImageUrl } from 'src/app/services/raw-categories.service';
   templateUrl: './main-categories.component.html',
   styleUrls: ['./main-categories.component.scss'],
 })
-export class MainCategoriesComponent implements OnInit, OnDestroy {
-  @ViewChild('catCarousel', { static: false }) catCarousel!: CarouselComponent;
+export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('track', { static: true }) track!: ElementRef<HTMLElement>;
 
-  dragging = false;
-  activePage = 0;
-  private ptrStart?: { x: number; y: number };
-  private moved = false;
-  private readonly dragThreshold = 10;
+  categories: any[] = [];
+  /** Index of the open strip (desktop). */
+  active = 0;
+
   private langSub?: Subscription;
-  private pageTimer?: ReturnType<typeof setInterval>;
-  private readonly pageIntervalMs = 4200;
-  private readonly mobileDotWindow = 5;
-
-  catOptions: OwlOptions = {
-    loop: false,
-    dots: false, // custom dots below — windowed on mobile
-    nav: false,
-    autoplay: false,
-    smartSpeed: 650,
-    slideBy: 'page',
-    mouseDrag: true,
-    touchDrag: true,
-    pullDrag: true,
-    freeDrag: false,
-    margin: 18,
-    rtl: document.documentElement.dir === 'rtl',
-    responsive: {
-      0: { items: 1, margin: 12, slideBy: 'page' },
-      576: { items: 2, margin: 14, slideBy: 'page' },
-      900: { items: 3, margin: 18, slideBy: 'page' },
-      1200: { items: 4, margin: 20, slideBy: 'page' },
-    },
-  };
+  private cycleTimer?: ReturnType<typeof setInterval>;
+  private observer?: IntersectionObserver;
+  private inView = false;
+  private hovering = false;
+  private readonly cycleMs = 3600;
 
   trackById = (_: number, cat: any) => cat.id;
-  categories: any[] = [];
 
   private readonly accentColors = [
     '#b10000',
@@ -72,87 +52,73 @@ export class MainCategoriesComponent implements OnInit, OnDestroy {
     private api: ApiService,
     private router: Router,
     public languageService: LanguageService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private zone: NgZone
   ) {}
 
-  ngOnInit() {
-    this.syncRtl();
+  ngOnInit(): void {
     this.loadCategories();
-    this.langSub = this.languageService.languageChanged$.subscribe(() => {
-      this.syncRtl();
-    });
+  }
+
+  ngAfterViewInit(): void {
+    if (typeof IntersectionObserver === 'undefined') {
+      this.inView = true;
+      return;
+    }
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        this.inView = entries.some((e) => e.isIntersecting);
+      },
+      { threshold: 0.25 }
+    );
+    this.observer.observe(this.track.nativeElement);
   }
 
   ngOnDestroy(): void {
     this.langSub?.unsubscribe();
-    this.stopPageAutoplay();
+    this.observer?.disconnect();
+    this.stopCycle();
   }
 
-  get slideCount(): number {
-    return this.categories?.length || 0;
-  }
-
-  get itemsPerView(): number {
-    if (typeof window === 'undefined') return 1;
-    const w = window.innerWidth;
-    if (w >= 1200) return 4;
-    if (w >= 900) return 3;
-    if (w >= 576) return 2;
-    return 1;
-  }
-
-  get pageCount(): number {
-    const n = this.slideCount;
-    if (!n) return 0;
-    return Math.ceil(n / this.itemsPerView);
-  }
-
-  /** On mobile show at most 5 dots; window slides with the active page. */
-  get visibleDotIndexes(): number[] {
-    const total = this.pageCount;
-    if (total <= 0) return [];
-    const compact = typeof window !== 'undefined' && window.innerWidth < 768;
-    const max = compact ? this.mobileDotWindow : total;
-    if (total <= max) {
-      return Array.from({ length: total }, (_, i) => i);
-    }
-    let start = this.activePage - Math.floor(max / 2);
-    start = Math.max(0, Math.min(start, total - max));
-    return Array.from({ length: max }, (_, i) => start + i);
-  }
-
-  @HostListener('window:resize')
-  onResize(): void {
-    const maxPage = Math.max(0, this.pageCount - 1);
-    if (this.activePage > maxPage) this.activePage = maxPage;
-  }
-
-  private syncRtl(): void {
-    const isAr = document.documentElement.dir === 'rtl';
-    this.catOptions = { ...this.catOptions, rtl: isAr };
+  private get isDesktop(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
   }
 
   private loadCategories(): void {
-    this.stopPageAutoplay();
     this.api.getAllCategories(this.api.drinks).subscribe({
       next: (categories) => {
         this.categories = (Array.isArray(categories) ? categories : []).map(
-          (c: any, index: number) => ({
-            ...c,
-            imageUrl: c.imageUrl ? toWebImageUrl(c.imageUrl) : c.imageUrl,
-            bgColor: this.accentColors[index % this.accentColors.length],
-          })
+          (c: any, index: number) => {
+            const accent = this.accentColors[index % this.accentColors.length];
+            return {
+              ...c,
+              imageUrl: c.imageUrl ? toWebImageUrl(c.imageUrl) : c.imageUrl,
+              bgColor: accent,
+              fgColor: this.readableOn(accent),
+            };
+          }
         );
         this.preloadImages(this.categories);
-        this.activePage = 0;
+        this.active = 0;
         this.cdr.detectChanges();
         setTimeout(() => this.revealCached());
-        setTimeout(() => this.startPageAutoplay(), 120);
+        this.startCycle();
       },
     });
   }
 
-  /** Start every file now; the next pages are warm before the user swipes. */
+  /** White text on dark accents, dark ink on light ones (yellow, orange). */
+  private readableOn(hex: string): string {
+    const n = parseInt(hex.replace('#', ''), 16);
+    const lin = (v: number) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    return lum > 0.3 ? '#1e293b' : '#ffffff';
+  }
+
+  /** Start every file now so the strip that opens next is already warm. */
   private preloadImages(cats: { imageUrl?: string }[]): void {
     for (const cat of cats) {
       if (!cat.imageUrl) continue;
@@ -176,7 +142,7 @@ export class MainCategoriesComponent implements OnInit, OnDestroy {
   /** Cached photos can finish before the (load) listener exists. */
   private revealCached(): void {
     const ready = new Set(
-      Array.from(document.querySelectorAll('.bev-card__img'))
+      Array.from(document.querySelectorAll('.acc__img'))
         .filter((node) => {
           const img = node as HTMLImageElement;
           return img.complete && img.naturalWidth > 0;
@@ -193,87 +159,52 @@ export class MainCategoriesComponent implements OnInit, OnDestroy {
     if (changed) this.cdr.detectChanges();
   }
 
-  private startPageAutoplay(): void {
-    this.stopPageAutoplay();
-    if (this.pageCount <= 1) return;
-    this.pageTimer = setInterval(() => {
-      if (this.dragging) return;
-      this.catCarousel?.next();
-    }, this.pageIntervalMs);
+  // ── open strip + gentle auto-cycle ──────────────────────────────────
+
+  private startCycle(): void {
+    this.stopCycle();
+    if (this.categories.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.zone.runOutsideAngular(() => {
+      this.cycleTimer = setInterval(() => {
+        if (!this.inView || this.hovering || document.hidden || !this.isDesktop) return;
+        this.active = (this.active + 1) % this.categories.length;
+        this.cdr.detectChanges();
+      }, this.cycleMs);
+    });
   }
 
-  private stopPageAutoplay(): void {
-    if (this.pageTimer) {
-      clearInterval(this.pageTimer);
-      this.pageTimer = undefined;
+  private stopCycle(): void {
+    if (this.cycleTimer) {
+      clearInterval(this.cycleTimer);
+      this.cycleTimer = undefined;
     }
   }
 
-  onCarouselEnter(): void {
-    this.stopPageAutoplay();
+  onEnter(i: number, e?: PointerEvent): void {
+    if (e && e.pointerType !== 'mouse') return;
+    this.hovering = true;
+    this.active = i;
   }
 
-  onCarouselLeave(): void {
-    this.startPageAutoplay();
+  onLeave(): void {
+    this.hovering = false;
   }
 
-  onTranslated(event: SlidesOutputData): void {
-    this.dragging = false;
-    const start = event?.startPosition;
-    if (typeof start !== 'number' || !this.slideCount) return;
-    const rel = ((start % this.slideCount) + this.slideCount) % this.slideCount;
-    this.activePage = Math.min(
-      Math.floor(rel / this.itemsPerView),
-      Math.max(0, this.pageCount - 1)
-    );
-    this.cdr.detectChanges();
-  }
-
-  goToPage(page: number): void {
-    const clamped = Math.max(0, Math.min(page, this.pageCount - 1));
-    const slideIndex = Math.min(clamped * this.itemsPerView, this.slideCount - 1);
-    const cat = this.categories[slideIndex];
-    if (!cat) return;
-    this.activePage = clamped;
-    this.catCarousel?.to(this.slideId(cat));
-    this.startPageAutoplay();
+  /** Touch screens: first tap opens the strip, second tap goes to the category. */
+  onPanelClick(i: number, id: number): void {
+    if (this.isDesktop && this.active !== i) {
+      this.active = i;
+      return;
+    }
+    this.goToProducts(id);
   }
 
   slideId(cat: any): string {
     return `cat-${cat.id}`;
   }
 
-  goToProducts(id: number) {
+  goToProducts(id: number): void {
     this.router.navigate(['products', id]);
-  }
-
-  onPtrDown(e: PointerEvent) {
-    this.ptrStart = { x: e.clientX, y: e.clientY };
-    this.moved = false;
-  }
-
-  onPtrMove(e: PointerEvent) {
-    if (!this.ptrStart) return;
-    const dx = Math.abs(e.clientX - this.ptrStart.x);
-    const dy = Math.abs(e.clientY - this.ptrStart.y);
-    if (dx > this.dragThreshold || dy > this.dragThreshold) this.moved = true;
-  }
-
-  onPtrUp() {
-    this.ptrStart = undefined;
-  }
-
-  onPtrCancel() {
-    this.ptrStart = undefined;
-    this.moved = false;
-  }
-
-  onCardClick(id: number, e: MouseEvent) {
-    if (this.dragging || this.moved) {
-      e.preventDefault();
-      e.stopPropagation();
-      return;
-    }
-    this.goToProducts(id);
   }
 }

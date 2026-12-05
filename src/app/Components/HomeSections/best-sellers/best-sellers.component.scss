@@ -199,29 +199,42 @@ $teal: #2bb6cf;
   position: relative;
 }
 
+/* ── Tinted poster card: big rank numeral behind the cup, round add button ── */
 .pick-card {
+  --tone: #ffeedd;
+  --deep: #ffd3ab;
+
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-radius: 1.35rem;
-  background: #fff;
-  border: 1px solid rgba(15, 23, 42, 0.04);
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.03),
-    0 8px 18px -14px rgba(15, 23, 42, 0.14);
+  border-radius: 2rem;
+  background: linear-gradient(180deg, var(--tone) 0%, color-mix(in srgb, var(--tone) 70%, var(--deep)) 100%);
+  box-shadow: 0 22px 36px -28px color-mix(in srgb, var(--deep) 90%, #1e293b);
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
 
   &:hover {
-    transform: translateY(-5px);
-    border-color: rgba(255, 115, 4, 0.14);
-    box-shadow:
-      0 1px 2px rgba(15, 23, 42, 0.03),
-      0 12px 24px -14px rgba(15, 23, 42, 0.18);
+    transform: translateY(-6px);
+    box-shadow: 0 28px 40px -26px color-mix(in srgb, var(--deep) 90%, #1e293b);
 
     .pick-card__img {
-      transform: scale(1.04) translateY(-2px);
+      transform: translateY(-6px) rotate(-3deg) scale(1.04);
+    }
+
+    .pick-card__rank {
+      transform: translateY(-8px);
+    }
+
+    .pick-card__add {
+      padding-inline: 0.5rem 0.95rem;
+    }
+
+    .pick-card__add-label {
+      max-width: 5rem;
+      margin-inline-end: 0.45rem;
+      opacity: 1;
     }
   }
 }
@@ -229,82 +242,97 @@ $teal: #2bb6cf;
 .pick-card__media {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  aspect-ratio: 1 / 0.92;
-  background:
-    radial-gradient(circle at 72% 18%, rgba(255, 115, 4, 0.14), transparent 42%),
-    radial-gradient(circle at 20% 85%, rgba(43, 182, 207, 0.1), transparent 40%),
-    linear-gradient(165deg, #fff7ec 0%, #fff 52%, #f4fbfd 100%);
-  overflow: hidden;
+  aspect-ratio: 1 / 1.12;
+  padding-bottom: 0.9rem;
+}
+
+.pick-card__rank {
+  position: absolute;
+  bottom: -3.4rem;
+  inset-inline-start: -0.6rem;
+  z-index: 0;
+  font-size: clamp(11rem, 16vw, 15rem);
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.05em;
+  color: var(--deep);
+  opacity: 0.85;
+  user-select: none;
+  pointer-events: none;
+  transition: transform 0.4s ease;
 }
 
 .pick-card__badge {
   position: absolute;
-  top: 0.95rem;
-  inset-inline-start: 0.95rem;
-  z-index: 2;
-  padding: 0.38rem 0.75rem;
+  top: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 3;
+  padding: 0.38rem 0.8rem;
   border-radius: 999px;
-  background: $orange;
+  background: $navy;
   color: #fff;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  box-shadow: 0 8px 18px -10px rgba(255, 115, 4, 0.65);
 }
 
 .pick-card__wish {
   position: absolute;
-  top: 0.95rem;
-  inset-inline-end: 0.95rem;
-  z-index: 2;
+  top: 0.9rem;
+  inset-inline-end: 0.9rem;
+  z-index: 3;
   width: 2.4rem;
   height: 2.4rem;
-  border: 1px solid rgba(15, 23, 42, 0.06);
+  border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
-  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(4px);
+  color: $navy;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 8px 18px -12px rgba(15, 23, 42, 0.35);
-  transition: color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, transform 0.15s ease, background 0.15s ease;
 
   &:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
+    background: #fff;
     color: $orange;
-    border-color: rgba(255, 115, 4, 0.25);
   }
 
   &--on {
+    background: #fff;
     color: $orange;
-    border-color: rgba(255, 115, 4, 0.2);
   }
 }
 
 .pick-card__img {
-  position: relative;
-  z-index: 1;
-  width: min(74%, 220px);
-  height: 82%;
+  position: absolute;
+  top: 3.2rem;
+  inset-inline-end: 4%;
+  z-index: 2;
+  width: 76%;
+  height: calc(100% - 4.1rem);
   object-fit: contain;
-  object-position: center;
+  object-position: center bottom;
   -webkit-user-drag: none;
   user-select: none;
   pointer-events: none;
-  transition: transform 0.28s ease;
-  filter: drop-shadow(0 14px 18px rgba(15, 23, 42, 0.12));
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 16px 14px rgba(15, 23, 42, 0.2));
 }
 
 .pick-card__body {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1rem 1.15rem 1.15rem;
+  gap: 0.9rem;
+  padding: 0.9rem 1.3rem 1.3rem;
   flex: 1;
+  position: relative;
+  z-index: 3;
 }
 
 .pick-card__copy {
@@ -315,7 +343,7 @@ $teal: #2bb6cf;
 
 .pick-card__name {
   margin: 0;
-  font-size: 1.05rem !important;
+  font-size: 1.15rem !important;
   font-weight: 800;
   color: $ink;
   line-height: 1.25;
@@ -331,7 +359,7 @@ $teal: #2bb6cf;
   margin: 0;
   font-size: 0.84rem !important;
   font-weight: 500;
-  color: $muted;
+  color: color-mix(in srgb, $ink 62%, transparent);
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -345,53 +373,74 @@ $teal: #2bb6cf;
   justify-content: space-between;
   gap: 0.75rem;
   margin-top: auto;
-  padding-top: 0.35rem;
-  border-top: 1px solid rgba(15, 23, 42, 0.05);
 }
 
 .pick-card__price {
   margin: 0;
   display: flex;
   align-items: baseline;
-  gap: 0.28rem;
-  color: $orange;
+  gap: 0.3rem;
+  color: $ink;
   line-height: 1;
 }
 
 .pick-card__amount {
-  font-size: 1.2rem !important;
+  font-size: 1.65rem !important;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .pick-card__currency {
-  font-size: 0.82rem !important;
-  font-weight: 700;
-  opacity: 0.85;
+  font-size: 0.8rem !important;
+  font-weight: 800;
+  color: $orange;
 }
 
 .pick-card__add {
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
+  justify-content: center;
+  gap: 0;
+  height: 2.9rem;
+  min-width: 2.9rem;
+  padding: 0;
   border: 0;
   border-radius: 999px;
-  padding: 0.58rem 1rem;
   background: $navy;
   color: #fff;
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 20px -14px rgba(31, 51, 88, 0.7);
-  transition: filter 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  box-shadow: 0 12px 20px -12px rgba(31, 51, 88, 0.75);
+  transition: padding 0.3s ease, background 0.2s ease, transform 0.15s ease;
 
-  i {
-    font-size: 0.95rem;
+  .pick-card__plus {
+    display: block;
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
   }
 
   &:hover {
-    background: lighten($navy, 6%);
-    transform: translateY(-1px);
+    background: $orange;
   }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.pick-card__add-label {
+  max-width: 0;
+  margin-inline-end: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-width 0.3s ease, margin 0.3s ease, opacity 0.2s ease;
 }
 
 :host ::ng-deep .picks-carousel .owl-stage {
@@ -544,7 +593,7 @@ $teal: #2bb6cf;
   }
 
   .pick-card__media {
-    aspect-ratio: 1 / 0.95;
+    aspect-ratio: 1 / 1.12;
   }
 
   .pick-card__badge {
@@ -563,11 +612,6 @@ $teal: #2bb6cf;
     i {
       font-size: 0.9rem;
     }
-  }
-
-  .pick-card__img {
-    width: min(72%, 180px);
-    height: 84%;
   }
 
   .pick-card__body {
@@ -602,12 +646,18 @@ $teal: #2bb6cf;
   }
 
   .pick-card__add {
-    padding: 0.48rem 0.8rem;
-    font-size: 0.82rem;
+    height: 2.6rem;
+    min-width: 2.6rem;
 
-    i {
-      font-size: 0.88rem;
+    .pick-card__plus {
+      width: 1rem;
+      height: 1rem;
     }
+  }
+
+  .pick-card__rank {
+    font-size: 10rem;
+    bottom: -2.8rem;
   }
 
   :host ::ng-deep .picks-carousel .owl-dots {
@@ -658,11 +708,7 @@ $teal: #2bb6cf;
   }
 
   .pick-card__media {
-    aspect-ratio: 1 / 0.92;
-  }
-
-  .pick-card__img {
-    width: min(70%, 168px);
+    aspect-ratio: 1 / 1.08;
   }
 
   .pick-card__body {
@@ -680,11 +726,6 @@ $teal: #2bb6cf;
 
   .pick-card__amount {
     font-size: 1.02rem !important;
-  }
-
-  .pick-card__add {
-    padding: 0.45rem 0.75rem;
-    font-size: 0.8rem;
   }
 
   :host ::ng-deep .picks-carousel .owl-dots {

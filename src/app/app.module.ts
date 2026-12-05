@@ -27,6 +27,7 @@ import { HomeComponent } from './Components/home/home.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ToastrModule } from 'ngx-toastr';
 import { AppToastComponent } from './Components/app-toast/app-toast.component';
+import { StoreButtonComponent } from './Components/store-button/store-button.component';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { AuthInterceptor } from './Interceptors/auth.interceptor';
 import { AdvertiseCarouselComponent } from './Components/HomeSections/advertise-carousel/advertise-carousel.component';
@@ -62,6 +63,8 @@ import { MaterialsSectionComponent } from './Components/HomeSections/materials-s
 import { HeroBannerComponent } from './Components/HomeSections/hero-banner/hero-banner.component';
 import { AnytimeClockComponent } from './Components/HomeSections/anytime-clock/anytime-clock.component';
 import { RabahniPromoModalComponent } from './Components/HomeSections/rabahni-promo-modal/rabahni-promo-modal.component';
+import { BubbleAppPromoModalComponent } from './Components/HomeSections/bubble-app-promo-modal/bubble-app-promo-modal.component';
+import { AnnouncementBarComponent } from './Components/announcement-bar/announcement-bar.component';
 import { RecipeMotionComponent } from './Components/HomeSections/recipe-motion/recipe-motion.component';
 import { LaunchCampaignComponent } from './Components/HomeSections/launch-campaign/launch-campaign.component';
 import { RecipeRenderComponent } from './Components/HomeSections/recipe-motion/recipe-render.component';
@@ -125,6 +128,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     MaterialsSectionComponent,
     AnytimeClockComponent,
     RabahniPromoModalComponent,
+    BubbleAppPromoModalComponent,
+    AnnouncementBarComponent,
     RecipeMotionComponent,
     LaunchCampaignComponent,
     RecipeRenderComponent,
@@ -151,6 +156,7 @@ export function HttpLoaderFactory(http: HttpClient) {
       toastComponent: AppToastComponent,
       preventDuplicates: true,
     }),
+    StoreButtonComponent,
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }, // ✅,

@@ -1,0 +1,30 @@
+<div class="ab" #bar *ngIf="!closed" role="region" [attr.aria-label]="'announce.aria' | translate">
+  <div class="ab__marquee" [attr.dir]="'ltr'">
+    <div class="ab__track">
+      <!-- The group is rendered twice; scrolling by exactly one group makes the loop seamless. -->
+      <div class="ab__group" #group>
+        <ng-container *ngFor="let key of items">
+          <span class="ab__item" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
+            <span class="ab__text">{{ 'announce.' + key | translate }}</span>
+            <app-store-button *ngIf="key === 'app'" variant="light" size="sm"></app-store-button>
+          </span>
+          <span class="ab__dot" aria-hidden="true"></span>
+        </ng-container>
+      </div>
+      <!-- inert: the copy is for the loop only, keep it out of the tab order -->
+      <div class="ab__group" aria-hidden="true" inert>
+        <ng-container *ngFor="let key of items">
+          <span class="ab__item" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
+            <span class="ab__text">{{ 'announce.' + key | translate }}</span>
+            <app-store-button *ngIf="key === 'app'" variant="light" size="sm"></app-store-button>
+          </span>
+          <span class="ab__dot" aria-hidden="true"></span>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="ab__close" (click)="close()" [attr.aria-label]="'announce.close' | translate">
+    <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+  </button>
+</div>

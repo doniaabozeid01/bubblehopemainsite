@@ -251,7 +251,45 @@
                 "live": { "title": "Live auction", "sub": "Ends in 02:14" },
                 "coupon": { "title": "Bubble Hope coupon", "sub": "20% off your drink" }
             }
+        },
+        "bubbleAppPromo": {
+            "badge": "Now available on mobile",
+            "skip": "Skip",
+            "headline": "The Bubble Hope app\nis now on Android & iPhone!",
+            "sub": "Order ahead, collect points and unlock app-only offers — all from your phone.",
+            "cta": "Download the app",
+            "appStore": "App Store",
+            "googlePlay": "Google Play",
+            "footer": "This message closes on its own in a few seconds",
+            "floats": {
+                "points": {
+                    "title": "Earn points",
+                    "sub": "Redeem them for drinks"
+                },
+                "order": {
+                    "title": "Order ahead",
+                    "sub": "Skip the queue"
+                },
+                "offers": {
+                    "title": "App-only offers",
+                    "sub": "Fresh deals all the time"
+                }
+            }
         }
+    },
+    "announce": {
+        "aria": "Announcement",
+        "close": "Close announcement",
+        "app": "The Bubble Hope app is now on Android & iPhone",
+        "order": "Order ahead and your drink is ready when you arrive",
+        "points": "Collect points and redeem them for drinks and rewards",
+        "offers": "Exclusive offers in the app only"
+    },
+    "storeButton": {
+        "download": "Download the app",
+        "short": "Get the app",
+        "via": "on",
+        "from": "Get it on"
     },
     "materials": {
         "eyebrow": "From across the menu",

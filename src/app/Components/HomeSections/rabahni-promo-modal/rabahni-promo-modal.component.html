@@ -49,20 +49,12 @@
         <p class="rabahni-sub">{{ 'home.rabahniPromo.sub' | translate }}</p>
 
         <div class="rabahni-actions">
-          <button type="button" class="rabahni-cta" (click)="download()">
-            {{ 'home.rabahniPromo.cta' | translate }}
-          </button>
-
-          <div class="rabahni-stores">
-            <a class="rabahni-store" [href]="appStoreUrl" target="_blank" rel="noopener" (click)="openStore(appStoreUrl, $event)">
-              <img class="rabahni-store__icon" [src]="appleIcon" width="22" height="22" alt="">
-              {{ 'home.rabahniPromo.appStore' | translate }}
-            </a>
-            <a class="rabahni-store" [href]="playUrl" target="_blank" rel="noopener" (click)="openStore(playUrl, $event)">
-              <img class="rabahni-store__icon" [src]="playIcon" width="22" height="22" alt="">
-              {{ 'home.rabahniPromo.googlePlay' | translate }}
-            </a>
-          </div>
+          <app-store-button
+            class="rabahni-store-btn"
+            [iosUrl]="appStoreUrl"
+            [androidUrl]="playUrl"
+            (storeClick)="onStoreClick()"
+          ></app-store-button>
         </div>
 
         <div class="rabahni-qrbox">

@@ -42,11 +42,6 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly promoImage = '/assets/Untitled-1 (4).png';
   readonly appPhoneImage = '/assets/9 1.png';
   readonly appLogo = '/assets/Group 73.png';
-  readonly appleBadge = '/assets/apple.png';
-  readonly playBadge = '/assets/google_play1-removebg-preview.png';
-  readonly appStoreUrl = 'https://apps.apple.com';
-  readonly playStoreUrl = 'https://play.google.com/store/apps/details?id=com.hendal.bubble_hope';
-
   /**
    * Coded app-download hero slide — kept in code but hidden.
    * Set to `true` when you want it visible in the carousel.
@@ -150,6 +145,40 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
   ];
 
   focusIndex = 0;
+
+  /** Slide colour + giant background word for each flavour (first matching rule wins). */
+  private readonly flavorThemes: { test: RegExp; a: string; b: string; word: string; wordAr: string }[] = [
+    { test: /matcha/i, a: '#7fb83a', b: '#d9efb6', word: 'Matcha', wordAr: 'ماتشا' },
+    { test: /strawberry/i, a: '#ff5c8a', b: '#ffd3e0', word: 'Strawberry', wordAr: 'فراولة' },
+    { test: /taro/i, a: '#9b7bd8', b: '#e3d8f7', word: 'Taro', wordAr: 'تارو' },
+    { test: /berr/i, a: '#6f5fe0', b: '#d9d3fa', word: 'Berries', wordAr: 'توت' },
+    { test: /hawaii/i, a: '#ffae1a', b: '#ffe9a8', word: 'Tropical', wordAr: 'استوائي' },
+    { test: /mango/i, a: '#ffb21e', b: '#ffe7a6', word: 'Mango', wordAr: 'مانجو' },
+    { test: /lemon/i, a: '#a9d12e', b: '#eef7b4', word: 'Lemon', wordAr: 'ليمون' },
+    { test: /peach/i, a: '#ff9a76', b: '#ffdccd', word: 'Peach', wordAr: 'خوخ' },
+    { test: /thai/i, a: '#ff8a2b', b: '#ffd9b3', word: 'Thai Tea', wordAr: 'شاي تايلاندي' },
+    { test: /brown\s*sugar/i, a: '#b8733a', b: '#f0d4b0', word: 'Caramel', wordAr: 'كراميل' },
+    { test: /mocha|chocolate/i, a: '#8a5238', b: '#e8cdbb', word: 'Chocolate', wordAr: 'شوكولاتة' },
+    { test: /americano|coffee/i, a: '#6e4a33', b: '#e4d0c1', word: 'Coffee', wordAr: 'قهوة' },
+    { test: /vanilla/i, a: '#e6bd72', b: '#fbeacb', word: 'Vanilla', wordAr: 'فانيلا' },
+    { test: /lotus/i, a: '#c98a4b', b: '#f3dcc0', word: 'Lotus', wordAr: 'لوتس' },
+  ];
+  private readonly defaultFlavorTheme = { a: '#f47524', b: '#c8ebf1', word: 'Bubble', wordAr: 'بابل' };
+
+  themeFor(p: { label: string }): { a: string; b: string; word: string; wordAr: string } {
+    return this.flavorThemes.find((t) => t.test.test(p.label)) || this.defaultFlavorTheme;
+  }
+
+  get focusTheme(): { a: string; b: string; word: string; wordAr: string } {
+    const p = this.focusProducts[this.focusIndex];
+    return p ? this.themeFor(p) : this.defaultFlavorTheme;
+  }
+
+  get focusWord(): string {
+    const t = this.focusTheme;
+    return this.isArabic() ? t.wordAr : t.word;
+  }
+
   focusCopy = {
     brand: 'Bubble Hope',
     eyebrow: 'Ultimate taste',
@@ -241,6 +270,11 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
   get offerDrink(): FocusProduct {
     const list = this.offerDrinks;
     return list[this.offerDrinkIndex] || list[0];
+  }
+
+  /** Colours of the drink currently on the offer slide (see flavorThemes). */
+  get offerTheme(): { a: string; b: string; word: string; wordAr: string } {
+    return this.offerDrink ? this.themeFor(this.offerDrink) : this.defaultFlavorTheme;
   }
 
   get offerDrinkImage(): string {
@@ -745,13 +779,13 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
 
         if (this.showAppSlide && this.activeIndex === this.appSlideIndex) {
           gsap.set(
-            ['.app__title-word', '.app__subtitle', '.app__store', '.app__phone', '.app__badge', '.app__orb'],
+            ['.app__title-word', '.app__subtitle', '.app__cta', '.app__phone', '.app__badge', '.app__orb'],
             { clearProps: 'all', opacity: 1 }
           );
           const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
           tl.from('.app__title-word', { y: 28, duration: 0.55, stagger: 0.05, clearProps: 'transform' })
             .from('.app__subtitle', { y: 12, duration: 0.35, clearProps: 'transform' }, '-=0.2')
-            .from('.app__store', { y: 12, duration: 0.35, stagger: 0.06, clearProps: 'transform' }, '-=0.18')
+            .from('.app__cta', { y: 12, duration: 0.35, clearProps: 'transform' }, '-=0.18')
             .from('.app__phone', { y: 24, scale: 0.94, duration: 0.75, clearProps: 'transform' }, '-=0.45')
             .from('.app__badge', { scale: 0.6, duration: 0.45, clearProps: 'transform' }, '-=0.4')
             .from('.app__orb', { scale: 0.5, duration: 0.5, stagger: 0.06, clearProps: 'transform' }, '-=0.45');

@@ -32,6 +32,22 @@ export class BestSellersComponent implements OnDestroy {
     'home.bestSellersBadgeSignature',
   ];
 
+  /** Soft card tints, rotated so neighbours never match. */
+  private readonly tones = [
+    { tone: '#ffeedd', deep: '#ffd3ab' },
+    { tone: '#e3f5ef', deep: '#bfe6db' },
+    { tone: '#f1e8f8', deep: '#dcc9ee' },
+    { tone: '#fff3cf', deep: '#ffe28f' },
+  ];
+
+  toneOf(i: number): { tone: string; deep: string } {
+    return this.tones[i % this.tones.length];
+  }
+
+  rank(i: number): string {
+    return i + 1 < 10 ? `0${i + 1}` : `${i + 1}`;
+  }
+
   bestOptions: OwlOptions = {
     loop: false,
     center: false,

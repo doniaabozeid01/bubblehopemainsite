@@ -426,6 +426,11 @@ $cream: #fffbf5;
   gap: 0.7rem;
 }
 
+.rabahni-store-btn {
+  width: 100%;
+  max-width: 24rem;
+}
+
 .rabahni-cta {
   position: relative;
   overflow: hidden;
@@ -719,6 +724,7 @@ $cream: #fffbf5;
   }
 
   .rabahni-cta,
+  .rabahni-store-btn,
   .rabahni-stores,
   .rabahni-qrbox {
     max-width: none;
@@ -804,6 +810,7 @@ $cream: #fffbf5;
   }
 
   .rabahni-cta,
+  .rabahni-store-btn,
   .rabahni-stores,
   .rabahni-qrbox {
     max-width: none;

@@ -2,6 +2,7 @@ $cream: #fffbf5;
 $ink: #1e293b;
 $muted: #64748b;
 $orange: #ff7304;
+$ease: cubic-bezier(0.22, 0.9, 0.24, 1);
 
 :host {
   display: block;
@@ -11,13 +12,13 @@ $orange: #ff7304;
 .beverages {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem 2.75rem;
+  padding: 2.5rem 1.5rem 3rem;
 }
 
 .beverages__header {
   text-align: center;
   max-width: 36rem;
-  margin: 0 auto 1.5rem;
+  margin: 0 auto 1.75rem;
 }
 
 .beverages__eyebrow {
@@ -45,84 +46,168 @@ $orange: #ff7304;
   line-height: 1.45;
 }
 
-.beverages__track {
-  padding-top: 1rem;
-  overflow-x: clip;
-  overflow-y: visible;
+/* What a strip looks like when it is open (desktop hover / mobile always). */
+@mixin panel-open {
+  filter: none;
+
+  .acc__strip-index,
+  .acc__strip-name {
+    opacity: 0;
+    transform: translateX(-50%) rotate(180deg) translateY(8px);
+  }
+
+  .acc__strip-index {
+    transform: translateX(-50%) translateY(-6px);
+  }
+
+  .acc__media {
+    transform: translateX(-50%) scale(1);
+  }
+
+  .acc__open {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0.22s;
+  }
 }
 
-.bev-slide {
-  width: 100%;
-  padding: 0 0 0.85rem;
-  overflow: visible;
+/* ── Accordion of colour strips ─────────────────────────────────────── */
+.acc {
   display: flex;
-  justify-content: center;
+  gap: 0.6rem;
+  height: clamp(390px, 33vw, 460px);
 }
 
-.bev-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 100%;
-  max-width: 340px;
-  height: 100%;
-  margin-inline: auto;
-  padding-top: 230px;
-  overflow: visible;
-  cursor: pointer;
+.acc__panel {
   --accent: #ff7304;
+  --fg: #fff;
 
-  &:hover .bev-card__panel {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 22px -18px rgba(15, 23, 42, 0.16);
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  outline: none;
+  background:
+    radial-gradient(circle at 50% 82%, color-mix(in srgb, var(--accent) 52%, #fff) 0, transparent 60%),
+    linear-gradient(
+      170deg,
+      color-mix(in srgb, var(--accent) 86%, #fff) 0%,
+      var(--accent) 52%,
+      color-mix(in srgb, var(--accent) 80%, #000) 100%
+    );
+  filter: saturate(0.82) brightness(0.97);
+  transition:
+    flex-grow 0.7s $ease,
+    filter 0.5s ease,
+    box-shadow 0.5s ease;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px $cream, 0 0 0 5px $ink;
   }
 
-  &:hover .bev-card__img {
-    transform: translateY(-4px) scale(1.02);
+  /* soft ring behind the product */
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -190px;
+    width: 440px;
+    height: 440px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--fg) 22%, transparent);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  &.is-active {
+    flex-grow: 5.6;
+    @include panel-open;
+    box-shadow: 0 26px 40px -26px color-mix(in srgb, var(--accent) 85%, #000);
+
+    &::before {
+      opacity: 1;
+    }
   }
 }
 
-/* Cup absolutely centered on the card */
-.bev-card__media {
+/* collapsed strip: index + vertical name */
+.acc__strip-index,
+.acc__strip-name {
   position: absolute;
-  top: 40px;
   left: 50%;
-  z-index: 3;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  width: min(100%, 260px);
-  height: 300px;
-  margin: 0;
+  z-index: 2;
+  color: var(--fg);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.45s $ease;
+}
+
+.acc__strip-index {
+  top: 1.1rem;
   transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  opacity: 0.75;
+}
+
+.acc__strip-name {
+  top: 3.1rem;
+  bottom: 6rem;
+  max-height: calc(100% - 9rem);
+  transform: translateX(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* product: fixed width so the strip animation never reflows the image */
+.acc__media {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2rem;
+  z-index: 1;
+  width: 300px;
+  height: 66%;
+  transform: translateX(-50%) scale(0.2);
+  transform-origin: 50% 100%;
+  transition: transform 0.7s $ease;
   pointer-events: none;
 }
 
-.bev-card__img {
+.acc__img {
+  position: absolute;
+  inset: 0;
   display: block;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: 100%;
-  margin: 0 auto;
   object-fit: contain;
   object-position: center bottom;
+  filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.3));
   -webkit-user-drag: none;
   user-select: none;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.5s $ease;
 }
 
-.bev-card__img--hold {
+.acc__img--hold {
   opacity: 1;
 }
 
-.bev-card.is-ready .bev-card__img--hold {
+.acc__panel.is-ready .acc__img--hold {
   opacity: 0;
 }
 
-.bev-card__img--photo {
-  position: absolute;
-  inset: 0;
+.acc__img--photo {
   opacity: 0;
 
   &.is-ready {
@@ -130,209 +215,162 @@ $orange: #ff7304;
   }
 }
 
-/* White panel holds blob + text; clips only the ornament */
-.bev-card__panel {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  width: 100%;
-  min-height: 210px;
-  padding: 3.25rem 1.2rem 1.2rem;
-  border-radius: 1.65rem;
-  background: #fff;
-  box-shadow: 0 8px 18px -16px rgba(15, 23, 42, 0.14);
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: -22%;
-    inset-inline-end: -24%;
-    width: 78%;
-    height: 70%;
-    border-radius: 42% 48% 38% 52%;
-    background: var(--accent);
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 12%;
-    inset-inline-end: 14%;
-    width: 0.85rem;
-    height: 0.85rem;
-    border-radius: 50%;
-    background: #fff;
-    z-index: 1;
-    pointer-events: none;
-  }
+.acc__panel.is-active:hover .acc__img {
+  transform: translateY(-6px) rotate(-2deg) scale(1.03);
 }
 
-.bev-card__body {
-  position: relative;
-  z-index: 2;
+/* open state copy */
+.acc__open {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 3;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
+  min-width: 300px;
+  padding: 1.5rem 1.5rem 0;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.5s $ease;
 }
 
-.bev-card__copy {
+.acc__copy {
   min-width: 0;
   text-align: start;
 }
 
-.bev-card__name {
-  margin: 0;
-  font-size: 1.2rem !important;
+.acc__index {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  color: $ink;
-  line-height: 1.2;
+  letter-spacing: 0.22em;
+  color: var(--fg);
+  opacity: 0.7;
 }
 
-.bev-card__hint {
-  margin: 0.35rem 0 0;
-  font-size: 0.9rem !important;
-  font-weight: 500;
-  color: $muted;
-  line-height: 1.35;
+.acc__name {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.3vw, 2.1rem) !important;
+  font-weight: 800;
+  color: var(--fg);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
-.bev-card__cta {
+.acc__cta {
   flex-shrink: 0;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.8rem;
+  height: 2.8rem;
   border: 0;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #fff4e8;
-  color: $orange;
+  background: color-mix(in srgb, var(--fg) 18%, transparent);
+  color: var(--fg);
   font-size: 1.1rem;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  backdrop-filter: blur(3px);
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+
+  i {
+    display: block;
+    line-height: 1;
+    transition: transform 0.3s ease;
+  }
 
   &:hover {
-    background: #ffe8d1;
-    transform: translateY(-1px);
+    background: #fff;
+    color: $ink;
+
+    i {
+      transform: rotate(45deg);
+    }
   }
 }
 
-:host ::ng-deep .beverages-carousel .owl-stage-outer {
-  overflow: hidden;
-  padding-top: 0.35rem;
-}
-
-:host ::ng-deep .beverages-carousel .owl-stage {
-  display: flex;
-  align-items: stretch;
-}
-
-:host ::ng-deep .beverages-carousel .owl-item {
-  display: flex;
-  justify-content: center;
-  overflow: visible;
-}
-
-:host ::ng-deep .beverages-carousel .owl-item > * {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  overflow: visible;
-}
-
-:host ::ng-deep .beverages-carousel .bev-slide {
-  width: 100%;
-  overflow: visible;
-}
-
-:host ::ng-deep .beverages-carousel .bev-card {
-  overflow: visible;
-}
-
-:host ::ng-deep .beverages-carousel .owl-dots {
-  display: none !important;
-}
-
-.beverages__dots {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 1rem 0 0;
-  padding: 0;
-}
-
-.beverages__dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(36, 58, 99, 0.2);
-  cursor: pointer;
-  transition:
-    width 0.25s ease,
-    background 0.25s ease;
-
-  &.is-active {
-    width: 1.55rem;
-    background: $orange;
-  }
-}
-
+/* narrower laptops/tablets: smaller thumbnails so thin strips are not clipped */
 @media (max-width: 1199.98px) {
-  .bev-card {
-    max-width: 310px;
+  .acc__media {
+    transform: translateX(-50%) scale(0.12);
+  }
+
+  .acc__strip-name {
+    font-size: 0.95rem;
   }
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1023.98px) {
   .beverages {
     padding: 2rem 1rem 2.25rem;
   }
+}
 
-  .bev-card {
-    max-width: 290px;
-    padding-top: 200px;
+/* ── Tablets + phones: swipeable row, every card shown open ─────────── */
+@media (max-width: 1023.98px) {
+  .acc {
+    height: auto;
+    gap: 0.8rem;
+    margin-inline: -1rem;
+    padding: 0.4rem 1rem 1.6rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
-  .bev-card__media {
-    top: 32px;
-    height: 270px;
-    width: min(100%, 230px);
+  .acc__panel {
+    flex: 0 0 42%;
+    max-width: 340px;
+    height: 420px;
+    scroll-snap-align: start;
+    @include panel-open;
+    box-shadow: 0 22px 34px -26px color-mix(in srgb, var(--accent) 80%, #000);
+
+    &::before {
+      opacity: 1;
+    }
   }
 
-  .bev-card__panel {
-    min-height: 200px;
-    padding-top: 3rem;
+  .acc__media {
+    width: 100%;
+    padding-inline: 1.1rem;
+  }
+
+  .acc__open {
+    min-width: 0;
+  }
+
+  .acc__name {
+    font-size: 1.5rem !important;
   }
 }
 
 @media (max-width: 575.98px) {
-  .bev-card {
-    max-width: 320px;
-    padding-top: 210px;
+  .acc__panel {
+    flex-basis: 78%;
+    max-width: 310px;
+    height: 400px;
   }
+}
 
-  .bev-card__media {
-    top: 35px;
-    height: 280px;
-    width: min(100%, 240px);
-  }
-
-  .bev-card__panel {
-    min-height: 190px;
-    padding: 3rem 1rem 1rem;
-  }
-
-  .bev-card__name {
-    font-size: 1.1rem !important;
+@media (prefers-reduced-motion: reduce) {
+  .acc__panel,
+  .acc__media,
+  .acc__open,
+  .acc__strip-index,
+  .acc__strip-name,
+  .acc__img {
+    transition: none !important;
   }
 }

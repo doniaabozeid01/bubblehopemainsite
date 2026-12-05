@@ -56,8 +56,14 @@
           carouselSlide
           *ngFor="let product of bestSellerProducts; let i = index; trackBy: trackById"
         >
-          <article class="pick-card" (click)="onProductClick(product, $event)">
+          <article
+            class="pick-card"
+            [style.--tone]="toneOf(i).tone"
+            [style.--deep]="toneOf(i).deep"
+            (click)="onProductClick(product, $event)"
+          >
             <div class="pick-card__media">
+              <span class="pick-card__rank" aria-hidden="true">{{ rank(i) }}</span>
               <span class="pick-card__badge">{{ badgeKey(i) | translate }}</span>
 
               <button
@@ -118,10 +124,13 @@
                 <button
                   type="button"
                   class="pick-card__add"
+                  [attr.aria-label]="'home.bestSellersAdd' | translate"
                   (click)="onAddClick(product, $event)"
                 >
-                  <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                  {{ 'home.bestSellersAdd' | translate }}
+                  <span class="pick-card__add-label">{{ 'home.bestSellersAdd' | translate }}</span>
+                  <svg class="pick-card__plus" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M8 2.5v11M2.5 8h11" />
+                  </svg>
                 </button>
               </div>
             </div>

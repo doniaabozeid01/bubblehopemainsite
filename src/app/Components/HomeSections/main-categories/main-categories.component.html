@@ -8,97 +8,68 @@
     <p class="beverages__slogan">{{ 'home.categoriesSlogan' | translate }}</p>
   </header>
 
-  <div
-    class="beverages__track position-relative"
-    (mouseenter)="onCarouselEnter()"
-    (mouseleave)="onCarouselLeave()"
-  >
-    <owl-carousel-o
-      *ngIf="categories?.length"
-      #catCarousel
-      class="beverages-carousel"
-      [options]="catOptions"
-      (drag)="dragging = true; onCarouselEnter()"
-      (dragged)="dragging = false; onCarouselLeave()"
-      (translated)="onTranslated($event)"
+  <div class="acc" #track role="list" (mouseleave)="onLeave()">
+    <div
+      class="acc__panel"
+      role="listitem"
+      tabindex="0"
+      *ngFor="let cat of categories; let i = index; trackBy: trackById"
+      [class.is-active]="i === active"
+      [class.is-ready]="cat.photoReady"
+      [style.--accent]="cat.bgColor"
+      [style.--fg]="cat.fgColor"
+      (pointerenter)="onEnter(i, $event)"
+      (focus)="onEnter(i)"
+      (click)="onPanelClick(i, cat.id)"
+      (keydown.enter)="goToProducts(cat.id)"
     >
-      <ng-template
-        carouselSlide
-        *ngFor="let cat of categories; let i = index; trackBy: trackById"
-        [id]="slideId(cat)"
-      >
-        <div class="bev-slide">
-          <article
-            class="bev-card"
-            [class.is-ready]="cat.photoReady"
-            [style.--accent]="cat.bgColor"
-            (pointerdown)="onPtrDown($event)"
-            (pointermove)="onPtrMove($event)"
-            (pointerup)="onPtrUp()"
-            (pointercancel)="onPtrCancel()"
-            (pointerleave)="onPtrCancel()"
-            (click)="onCardClick(cat.id, $event)"
-          >
-            <div class="bev-card__media">
-              <img
-                src="assets/img/category-placeholder.png"
-                alt=""
-                class="bev-card__img bev-card__img--hold"
-                draggable="false"
-                aria-hidden="true"
-              />
-              <img
-                *ngIf="cat.imageUrl && !cat.photoFailed"
-                [src]="cat.imageUrl"
-                [alt]="(languageService.languageChanged$ | async) === 'ar' ? cat.name_ar : cat.name"
-                class="bev-card__img bev-card__img--photo"
-                [class.is-ready]="cat.photoReady"
-                draggable="false"
-                decoding="async"
-                [attr.fetchpriority]="i < 4 ? 'high' : 'low'"
-                (load)="markPhoto(cat)"
-                (error)="dropPhoto(cat)"
-              />
-            </div>
+      <!-- collapsed strip -->
+      <span class="acc__strip-index" aria-hidden="true">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
+      <span class="acc__strip-name" aria-hidden="true">
+        {{ (languageService.languageChanged$ | async) === 'ar' ? cat.name_ar : cat.name }}
+      </span>
 
-            <div class="bev-card__panel">
-              <div class="bev-card__body">
-                <div class="bev-card__copy">
-                  <h3 class="bev-card__name">
-                    {{
-                      (languageService.languageChanged$ | async) === 'ar'
-                        ? cat.name_ar
-                        : cat.name
-                    }}
-                  </h3>
-                  <p class="bev-card__hint">{{ 'home.categoriesCardHint' | translate }}</p>
-                </div>
+      <!-- product (tiny when collapsed, full size when open) -->
+      <div class="acc__media">
+        <img
+          src="assets/img/category-placeholder.png"
+          alt=""
+          class="acc__img acc__img--hold"
+          draggable="false"
+          aria-hidden="true"
+        />
+        <img
+          *ngIf="cat.imageUrl && !cat.photoFailed"
+          [src]="cat.imageUrl"
+          [alt]="(languageService.languageChanged$ | async) === 'ar' ? cat.name_ar : cat.name"
+          class="acc__img acc__img--photo"
+          [class.is-ready]="cat.photoReady"
+          draggable="false"
+          decoding="async"
+          [attr.fetchpriority]="i < 4 ? 'high' : 'low'"
+          (load)="markPhoto(cat)"
+          (error)="dropPhoto(cat)"
+        />
+      </div>
 
-                <button
-                  type="button"
-                  class="bev-card__cta"
-                  [attr.aria-label]="'home.categoriesCardHint' | translate"
-                  (click)="onCardClick(cat.id, $event); $event.stopPropagation()"
-                >
-                  <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                </button>
-              </div>
-            </div>
-          </article>
+      <!-- open state: big name + go button -->
+      <div class="acc__open">
+        <div class="acc__copy">
+          <span class="acc__index" aria-hidden="true">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
+          <h3 class="acc__name">
+            {{ (languageService.languageChanged$ | async) === 'ar' ? cat.name_ar : cat.name }}
+          </h3>
         </div>
-      </ng-template>
-    </owl-carousel-o>
-
-    <div class="beverages__dots" *ngIf="pageCount > 1" role="tablist">
-      <button
-        type="button"
-        class="beverages__dot"
-        *ngFor="let i of visibleDotIndexes"
-        [class.is-active]="i === activePage"
-        [attr.aria-label]="'Go to page ' + (i + 1)"
-        [attr.aria-selected]="i === activePage"
-        (click)="goToPage(i)"
-      ></button>
+        <button
+          type="button"
+          class="acc__cta"
+          [attr.aria-label]="'home.categoriesCardHint' | translate"
+          [attr.tabindex]="i === active ? 0 : -1"
+          (click)="goToProducts(cat.id); $event.stopPropagation()"
+        >
+          <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
   </div>
 </section>

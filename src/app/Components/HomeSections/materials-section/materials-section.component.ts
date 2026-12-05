@@ -289,7 +289,41 @@ export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestr
       index += 1;
     }
 
+    this.topUpCollages(picked, groups);
     return picked;
+  }
+
+  /**
+   * A category with fewer than `maxImagesPerPillar` drinks (e.g. Milk Tea has only two)
+   * would show a thinner collage than the rest. Fill the gap with other menu drinks,
+   * preferring ones not already shown in any collage.
+   */
+  private topUpCollages(pillars: MaterialPillar[], groups: any[]): void {
+    const pool: string[] = [];
+    for (const g of groups) {
+      for (const p of Array.isArray(g?.products) ? g.products : []) {
+        const path = String(p?.imagePath || '').trim();
+        if (path && !pool.includes(path)) pool.push(path);
+      }
+    }
+
+    const shown = new Set(pillars.flatMap((p) => p.images));
+
+    for (const pillar of pillars) {
+      if (pillar.images.length >= this.maxImagesPerPillar) continue;
+      const own = new Set(pillar.images);
+      const candidates = [
+        ...pool.filter((path) => !shown.has(path)),
+        ...pool.filter((path) => shown.has(path) && !own.has(path)),
+      ];
+      for (const path of candidates) {
+        if (pillar.images.length >= this.maxImagesPerPillar) break;
+        if (own.has(path)) continue;
+        own.add(path);
+        shown.add(path);
+        pillar.images.push(path);
+      }
+    }
   }
 
   private uniqueImages(paths: string[], limit: number): string[] {
