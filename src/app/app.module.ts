@@ -62,8 +62,8 @@ import { ProductCardTiltDirective } from './Components/products/product-card-til
 import { MaterialsSectionComponent } from './Components/HomeSections/materials-section/materials-section.component';
 import { HeroBannerComponent } from './Components/HomeSections/hero-banner/hero-banner.component';
 import { AnytimeClockComponent } from './Components/HomeSections/anytime-clock/anytime-clock.component';
+import { RabahniSectionComponent } from './Components/HomeSections/rabahni-section/rabahni-section.component';
 import { RabahniPromoModalComponent } from './Components/HomeSections/rabahni-promo-modal/rabahni-promo-modal.component';
-import { BubbleAppPromoModalComponent } from './Components/HomeSections/bubble-app-promo-modal/bubble-app-promo-modal.component';
 import { AnnouncementBarComponent } from './Components/announcement-bar/announcement-bar.component';
 import { RecipeMotionComponent } from './Components/HomeSections/recipe-motion/recipe-motion.component';
 import { LaunchCampaignComponent } from './Components/HomeSections/launch-campaign/launch-campaign.component';
@@ -128,7 +128,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     MaterialsSectionComponent,
     AnytimeClockComponent,
     RabahniPromoModalComponent,
-    BubbleAppPromoModalComponent,
+    RabahniSectionComponent,
     AnnouncementBarComponent,
     RecipeMotionComponent,
     LaunchCampaignComponent,

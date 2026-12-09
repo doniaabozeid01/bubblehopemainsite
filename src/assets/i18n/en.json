@@ -252,28 +252,14 @@
                 "coupon": { "title": "Bubble Hope coupon", "sub": "20% off your drink" }
             }
         },
-        "bubbleAppPromo": {
-            "badge": "Now available on mobile",
-            "skip": "Skip",
-            "headline": "The Bubble Hope app\nis now on Android & iPhone!",
-            "sub": "Order ahead, collect points and unlock app-only offers — all from your phone.",
-            "cta": "Download the app",
-            "appStore": "App Store",
-            "googlePlay": "Google Play",
-            "footer": "This message closes on its own in a few seconds",
-            "floats": {
-                "points": {
-                    "title": "Earn points",
-                    "sub": "Redeem them for drinks"
-                },
-                "order": {
-                    "title": "Order ahead",
-                    "sub": "Skip the queue"
-                },
-                "offers": {
-                    "title": "App-only offers",
-                    "sub": "Fresh deals all the time"
-                }
+        "rabahniSection": {
+            "web": "Learn more about Rabehni",
+            "aria": "Rabehni - win real gifts from your orders",
+            "titleA": "Sip Bubble Hope..",
+            "titleB": "and win real gifts with Rabehni!",
+            "chips": {
+                "pts": "points per order",
+                "win": "You won the auction!"
             }
         }
     },

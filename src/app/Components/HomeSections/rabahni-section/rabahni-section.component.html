@@ -1,0 +1,40 @@
+<section class="rb" #root id="rabahni" [attr.aria-label]="'home.rabahniSection.aria' | translate">
+  <div class="rb__card">
+    <div class="rb__blob rb__blob--a" aria-hidden="true"></div>
+    <div class="rb__blob rb__blob--b" aria-hidden="true"></div>
+    <div class="rb__confetti" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <div class="rb__copy">
+      <img class="rb__logo" src="assets/Group 73.png" alt="Bubble Hope" width="335" height="199" />
+
+      <h2 class="rb__title">
+        {{ 'home.rabahniSection.titleA' | translate }}
+        <em>{{ 'home.rabahniSection.titleB' | translate }}</em>
+      </h2>
+      <div class="rb__cta">
+        <app-store-button class="rb__store" [iosUrl]="iosUrl" [androidUrl]="androidUrl"></app-store-button>
+        <a class="rb__web" [href]="webUrl" target="_blank" rel="noopener">
+          {{ 'home.rabahniSection.web' | translate }}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="rb__stage" aria-hidden="true">
+      <div class="rb__phone rb__phone--l"><img src="assets/rabahni/splash@2x.jpg" alt="" loading="lazy" decoding="async" /></div>
+      <div class="rb__phone rb__phone--r"><img src="assets/rabahni/win@2x.jpg" alt="" loading="lazy" decoding="async" /></div>
+      <div class="rb__phone rb__phone--c"><img src="assets/rabahni/auctions@2x.jpg" alt="" loading="lazy" decoding="async" /></div>
+
+      <div class="rb__chip rb__chip--pts">
+        <b>+50</b>
+        <p>{{ 'home.rabahniSection.chips.pts' | translate }}</p>
+      </div>
+      <div class="rb__chip rb__chip--win">
+        <svg viewBox="0 0 24 24"><path d="M8 21h8" /><path d="M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" /></svg>
+        <p>{{ 'home.rabahniSection.chips.win' | translate }}</p>
+      </div>
+    </div>
+  </div>
+</section>

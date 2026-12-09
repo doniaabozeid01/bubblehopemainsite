@@ -8,7 +8,14 @@
     <p class="beverages__slogan">{{ 'home.categoriesSlogan' | translate }}</p>
   </header>
 
-  <div class="acc" #track role="list" (mouseleave)="onLeave()">
+  <div
+    class="acc"
+    #track
+    role="list"
+    [style.--n]="categories.length"
+    (mouseleave)="onLeave()"
+    (pointermove)="onMove($event)"
+  >
     <div
       class="acc__panel"
       role="listitem"
@@ -19,10 +26,14 @@
       [style.--accent]="cat.bgColor"
       [style.--fg]="cat.fgColor"
       (pointerenter)="onEnter(i, $event)"
-      (focus)="onEnter(i)"
+      (pointerleave)="cancelPending(i)"
+      (focus)="onFocus(i)"
       (click)="onPanelClick(i, cat.id)"
       (keydown.enter)="goToProducts(cat.id)"
     >
+      <!-- fixed-size backdrop: strips only clip it, so it is never repainted while they resize -->
+      <span class="acc__bg" aria-hidden="true"></span>
+
       <!-- collapsed strip -->
       <span class="acc__strip-index" aria-hidden="true">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
       <span class="acc__strip-name" aria-hidden="true">

@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
+  HostListener,
   NgZone,
   OnDestroy,
   OnInit,
@@ -24,7 +25,15 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
 
   categories: any[] = [];
   /** Index of the open strip (desktop). */
-  active = 0;
+  private _active = 0;
+  get active(): number {
+    return this._active;
+  }
+  set active(value: number) {
+    if (value === this._active) return;
+    this._active = value;
+    this.followStrips();
+  }
 
   private langSub?: Subscription;
   private cycleTimer?: ReturnType<typeof setInterval>;
@@ -77,7 +86,68 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
   ngOnDestroy(): void {
     this.langSub?.unsubscribe();
     this.observer?.disconnect();
+    this.cancelPending();
     this.stopCycle();
+    if (this.scaleRaf) cancelAnimationFrame(this.scaleRaf);
+  }
+
+  // ── product size follows the strip's real width ─────────────────────
+  // The strip width is animated on the main thread (flex-grow). If the product's scale ran as a
+  // separate compositor animation, the two drifted apart on slower machines and the image shook
+  // inside the card. Deriving the scale from the strip's measured width, in the same frame, keeps
+  // them locked together: any slowdown stalls both instead of making one wobble against the other.
+  private scaleRaf = 0;
+  private scaleUntil = 0;
+  private readonly scaleTailMs = 1100;
+
+  private get minScale(): number {
+    return window.innerWidth < 1200 ? 0.12 : 0.2;
+  }
+
+  /** Apply the right product scale to every strip right now. */
+  private syncScales(): void {
+    const track = this.track?.nativeElement;
+    if (!track) return;
+    const panels = Array.from(track.children) as HTMLElement[];
+    if (!this.isDesktop) {
+      // phones/tablets: every card is open, CSS owns the look
+      panels.forEach((p) => {
+        const media = p.querySelector('.acc__media') as HTMLElement | null;
+        if (media) media.style.transform = '';
+      });
+      return;
+    }
+    const n = panels.length;
+    if (n < 2) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const closed = (track.clientWidth - gap * (n - 1)) / (n - 1 + 5.6);
+    const open = closed * 5.6;
+    const min = this.minScale;
+    for (const p of panels) {
+      const media = p.querySelector('.acc__media') as HTMLElement | null;
+      if (!media) continue;
+      const t = Math.min(1, Math.max(0, (p.getBoundingClientRect().width - closed) / (open - closed)));
+      media.style.transform = `translateX(-50%) scale(${(min + (1 - min) * t).toFixed(4)})`;
+    }
+  }
+
+  /** Keep the scale in step with the strips for as long as they are moving. */
+  private followStrips(): void {
+    if (typeof window === 'undefined') return;
+    this.scaleUntil = performance.now() + this.scaleTailMs;
+    if (this.scaleRaf) return;
+    this.zone.runOutsideAngular(() => {
+      const tick = () => {
+        this.syncScales();
+        this.scaleRaf = performance.now() < this.scaleUntil ? requestAnimationFrame(tick) : 0;
+      };
+      this.scaleRaf = requestAnimationFrame(tick);
+    });
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.syncScales();
   }
 
   private get isDesktop(): boolean {
@@ -101,6 +171,7 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
         this.preloadImages(this.categories);
         this.active = 0;
         this.cdr.detectChanges();
+        this.syncScales();
         setTimeout(() => this.revealCached());
         this.startCycle();
       },
@@ -169,6 +240,7 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
       this.cycleTimer = setInterval(() => {
         if (!this.inView || this.hovering || document.hidden || !this.isDesktop) return;
         this.active = (this.active + 1) % this.categories.length;
+        this.lockUntil = performance.now() + this.settleMs;
         this.cdr.detectChanges();
       }, this.cycleMs);
     });
@@ -181,20 +253,81 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
     }
   }
 
+  // While a strip opens, every strip moves under a still cursor and fires pointerenter on its
+  // neighbour — that feedback made the whole row jump between cards. So:
+  //  • hover is ignored while the open/close animation runs (settle window),
+  //  • afterwards a switch needs real mouse travel, not just layout sliding under the cursor.
+  private hoverIdx = -1;
+  private pendingTimer?: ReturnType<typeof setTimeout>;
+  private lastX = 0;
+  private activatedX = -9999;
+  private lockUntil = 0;
+  private readonly settleMs = 950;
+  private readonly intentMs = 90;
+  private readonly moveThreshold = 12;
+
+  private setActive(i: number): void {
+    if (i === this.active) return;
+    this.active = i;
+    this.activatedX = this.lastX;
+    this.lockUntil = performance.now() + this.settleMs;
+  }
+
+  onMove(e: PointerEvent): void {
+    if (e.pointerType !== 'mouse') return;
+    this.lastX = e.clientX;
+    // mouse moved after the strips settled on a different one: re-evaluate
+    if (this.hoverIdx >= 0 && this.hoverIdx !== this.active) this.scheduleSwitch();
+  }
+
   onEnter(i: number, e?: PointerEvent): void {
     if (e && e.pointerType !== 'mouse') return;
     this.hovering = true;
-    this.active = i;
+    this.hoverIdx = i;
+    if (e) this.lastX = e.clientX;
+    if (i === this.active) {
+      this.cancelPending();
+      return;
+    }
+    this.scheduleSwitch();
+  }
+
+  private scheduleSwitch(): void {
+    if (this.pendingTimer) return;
+    const wait = Math.max(this.intentMs, this.lockUntil - performance.now());
+    this.pendingTimer = setTimeout(() => {
+      this.pendingTimer = undefined;
+      const i = this.hoverIdx;
+      if (i < 0 || i === this.active || !this.hovering) return;
+      const travelled = Math.abs(this.lastX - this.activatedX) > this.moveThreshold;
+      if (travelled) this.setActive(i);
+    }, wait);
+  }
+
+  onFocus(i: number): void {
+    this.cancelPending();
+    this.setActive(i);
+  }
+
+  cancelPending(i?: number): void {
+    if (i !== undefined) {
+      if (this.hoverIdx === i) this.hoverIdx = -1;
+      if (this.hoverIdx >= 0) return;
+    }
+    if (this.pendingTimer) clearTimeout(this.pendingTimer);
+    this.pendingTimer = undefined;
   }
 
   onLeave(): void {
     this.hovering = false;
+    this.hoverIdx = -1;
+    this.cancelPending();
   }
 
   /** Touch screens: first tap opens the strip, second tap goes to the category. */
   onPanelClick(i: number, id: number): void {
     if (this.isDesktop && this.active !== i) {
-      this.active = i;
+      this.setActive(i);
       return;
     }
     this.goToProducts(id);

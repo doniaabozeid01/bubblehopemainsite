@@ -2,7 +2,9 @@ $cream: #fffbf5;
 $ink: #1e293b;
 $muted: #64748b;
 $orange: #ff7304;
-$ease: cubic-bezier(0.22, 0.9, 0.24, 1);
+/* Gentle in-out curve: the old one was almost all "start", which read as a jerk. */
+$ease: cubic-bezier(0.45, 0.05, 0.2, 1);
+$dur: 0.85s;
 
 :host {
   display: block;
@@ -48,7 +50,9 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
 
 /* What a strip looks like when it is open (desktop hover / mobile always). */
 @mixin panel-open {
-  filter: none;
+  &::after {
+    opacity: 0;
+  }
 
   .acc__strip-index,
   .acc__strip-name {
@@ -68,7 +72,7 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
     opacity: 1;
     transform: none;
     pointer-events: auto;
-    transition-delay: 0.22s;
+    transition-delay: 0.3s;
   }
 }
 
@@ -76,6 +80,8 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
 .acc {
   display: flex;
   gap: 0.6rem;
+  container-type: inline-size;
+  --open-w: 320px;
   height: clamp(390px, 33vw, 460px);
 }
 
@@ -91,22 +97,46 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
   isolation: isolate;
   cursor: pointer;
   outline: none;
-  background:
-    radial-gradient(circle at 50% 82%, color-mix(in srgb, var(--accent) 52%, #fff) 0, transparent 60%),
-    linear-gradient(
-      170deg,
-      color-mix(in srgb, var(--accent) 86%, #fff) 0%,
-      var(--accent) 52%,
-      color-mix(in srgb, var(--accent) 80%, #000) 100%
-    );
-  filter: saturate(0.82) brightness(0.97);
-  transition:
-    flex-grow 0.7s $ease,
-    filter 0.5s ease,
-    box-shadow 0.5s ease;
+  background: var(--accent);
+  /* inner layout/paint never leaks out, so only flex-grow is re-laid-out per frame */
+  contain: layout paint;
+  transition: flex-grow $dur $ease;
 
   &:focus-visible {
-    box-shadow: 0 0 0 3px $cream, 0 0 0 5px $ink;
+    outline: 3px solid $ink;
+    outline-offset: 2px;
+  }
+
+  /* gradient lives on a fixed-size layer centred in the strip — clipped, never repainted */
+  .acc__bg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 420px;
+    transform: translateX(-50%);
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 82%, color-mix(in srgb, var(--accent) 52%, #fff) 0, transparent 60%),
+      linear-gradient(
+        170deg,
+        color-mix(in srgb, var(--accent) 86%, #fff) 0%,
+        var(--accent) 52%,
+        color-mix(in srgb, var(--accent) 80%, #000) 100%
+      );
+  }
+
+  /* muted look for closed strips — an opacity fade is compositor-only (the old filter was not) */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: rgba(105, 98, 92, 0.16);
+    opacity: 1;
+    transition: opacity $dur ease;
   }
 
   /* soft ring behind the product */
@@ -123,13 +153,12 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
     z-index: 0;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.5s ease;
+    transition: opacity $dur ease;
   }
 
   &.is-active {
     flex-grow: 5.6;
     @include panel-open;
-    box-shadow: 0 26px 40px -26px color-mix(in srgb, var(--accent) 85%, #000);
 
     &::before {
       opacity: 1;
@@ -145,7 +174,7 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
   z-index: 2;
   color: var(--fg);
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.45s $ease;
+  transition: opacity 0.4s ease, transform 0.6s $ease;
 }
 
 .acc__strip-index {
@@ -181,7 +210,7 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
   height: 66%;
   transform: translateX(-50%) scale(0.2);
   transform-origin: 50% 100%;
-  transition: transform 0.7s $ease;
+  /* scale is set from the strip's measured width (see component), so no transition here */
   pointer-events: none;
 }
 
@@ -196,7 +225,7 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
   filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.3));
   -webkit-user-drag: none;
   user-select: none;
-  transition: opacity 0.2s ease, transform 0.5s $ease;
+  transition: opacity 0.25s ease;
 }
 
 .acc__img--hold {
@@ -215,10 +244,6 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
   }
 }
 
-.acc__panel.is-active:hover .acc__img {
-  transform: translateY(-6px) rotate(-2deg) scale(1.03);
-}
-
 /* open state copy */
 .acc__open {
   position: absolute;
@@ -229,12 +254,18 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
-  min-width: 300px;
+  /* Fixed to the strip's fully-open width and centred, so the title/button never re-wrap or
+     slide while the strip grows — the strip only reveals/clips it, like the product image. */
+  inset-inline: auto;
+  left: 50%;
+  translate: -50% 0;
+  box-sizing: border-box;
+  width: var(--open-w, 320px);
   padding: 1.5rem 1.5rem 0;
   opacity: 0;
   transform: translateY(10px);
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.5s $ease;
+  transition: opacity 0.4s ease, transform 0.6s $ease;
 }
 
 .acc__copy {
@@ -294,6 +325,13 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
   }
 }
 
+/* open width of a strip = its share of the row (flex-grow 5.6 vs 1 for each other strip) */
+@supports (width: 1cqw) {
+  .acc {
+    --open-w: calc((100cqw - (var(--n, 16) - 1) * 0.6rem) * 5.6 / (var(--n, 16) - 1 + 5.6));
+  }
+}
+
 /* narrower laptops/tablets: smaller thumbnails so thin strips are not clipped */
 @media (max-width: 1199.98px) {
   .acc__media {
@@ -348,7 +386,10 @@ $ease: cubic-bezier(0.22, 0.9, 0.24, 1);
   }
 
   .acc__open {
-    min-width: 0;
+    left: 0;
+    translate: none;
+    width: auto;
+    inset-inline: 0;
   }
 
   .acc__name {

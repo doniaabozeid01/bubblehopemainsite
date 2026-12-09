@@ -11,7 +11,6 @@ import { EMPTY, Subject, timer } from 'rxjs';
 import { filter, startWith, switchMap, takeUntil } from 'rxjs/operators';
 import gsap from 'gsap';
 import { LanguageService } from 'src/app/services/language.service';
-import { BH_APP_PROMO_SEEN_KEY } from '../bubble-app-promo-modal/bubble-app-promo-modal.component';
 import { detectStorePlatform } from 'src/app/config/store-links';
 
 const SHOW_DELAY_MS = 3000;
@@ -165,8 +164,6 @@ export class RabahniPromoModalComponent implements AfterViewInit, OnDestroy {
 
   private shouldShow(): boolean {
     if (this.isForced()) return true;
-    // The Bubble Hope app announcement comes first; don't stack a second pop-up this session.
-    if (this.read(sessionStorage, BH_APP_PROMO_SEEN_KEY)) return false;
     if (this.read(sessionStorage, SEEN_KEY)) return false;
     const snoozeUntil = Number(this.read(localStorage, SNOOZE_KEY) || 0);
     return Date.now() >= snoozeUntil;
