@@ -20,8 +20,10 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
 
 .auth-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  /* The reel is 9:16. Matching the column to the screen height shows the whole cup instead of a random crop. */
+  grid-template-columns: minmax(0, 1fr) clamp(260px, calc(100dvh * 9 / 16), 42vw);
   background:
     radial-gradient(40rem 28rem at 12% 0%, rgba($orange, 0.1), transparent 60%),
     radial-gradient(32rem 24rem at 90% 100%, rgba($teal, 0.08), transparent 60%),
@@ -152,7 +154,7 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 0.85rem;
 
-  @media (max-width: 575.98px) {
+  @media (max-width: 379.98px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -218,6 +220,15 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
     box-shadow: 0 0 0 4px rgba($orange, 0.16);
   }
 
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-text-fill-color: $navy;
+    caret-color: $navy;
+    box-shadow: 0 0 0 1000px #fff inset;
+    transition: background-color 9999s ease-out;
+  }
+
   &.ng-touched.ng-invalid {
     border-color: rgba($danger, 0.6);
   }
@@ -242,6 +253,17 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   }
 }
 
+/* In Arabic the password sits on the right, so the eye goes on the free side. */
+:host-context([dir='rtl']) .input--pwd {
+  padding-right: 0.95rem;
+  padding-left: 3.5rem;
+}
+
+:host-context([dir='rtl']) .pwd-toggle {
+  right: auto;
+  left: 0.45rem;
+}
+
 .error {
   margin: 0.35rem 0 0;
   font-size: 0.76rem !important;
@@ -262,7 +284,9 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
 .pwd-toggle {
   position: absolute;
   top: 50%;
-  inset-inline-end: 0.45rem;
+  /* Password fields stay left-to-right, so the icon sits on their physical end in both languages. */
+  right: 0.45rem;
+  left: auto;
   transform: translateY(-50%);
   display: grid;
   place-items: center;
@@ -291,7 +315,7 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   border-radius: 0.95rem;
   background: #faf7f3;
 
-  @media (max-width: 575.98px) {
+  @media (max-width: 379.98px) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -433,8 +457,16 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
-  background: #f6f6f6;
+  background: #1c140f;
+  border-start-start-radius: 2.25rem;
+  border-end-start-radius: 2.25rem;
+  box-shadow: -28px 0 48px -32px rgba($navy, 0.45);
+}
+
+:host-context([dir='rtl']) .auth-right {
+  box-shadow: 28px 0 48px -32px rgba($navy, 0.45);
 }
 
 .bg-video {
@@ -444,8 +476,7 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.02);
-  filter: saturate(0.95) brightness(0.95);
+  object-position: center center;
   pointer-events: none;
 }
 
@@ -453,33 +484,99 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba($cream, 0.45));
+  pointer-events: none;
+  background: linear-gradient(to right, rgba($cream, 0.55), transparent 14%);
+}
+
+:host-context([dir='rtl']) .img-layer {
+  background: linear-gradient(to left, rgba($cream, 0.55), transparent 14%);
 }
 
 /* ===== responsive ===== */
 @media (max-width: 991.98px) {
   .auth-shell {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
+    min-height: 100dvh;
+    background: transparent;
   }
 
   .auth-right {
-    position: relative;
-    order: -1;
-    height: 200px;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .img-layer {
+    background: linear-gradient(180deg, rgba(20, 12, 8, 0.12), rgba(20, 12, 8, 0.34));
   }
 
   .auth-left {
-    margin-top: -3.5rem;
     position: relative;
-    z-index: 2;
+    z-index: 1;
+    margin-top: 0;
+    min-height: 100dvh;
+    align-items: flex-start;
+    justify-content: center;
+    background: transparent;
+    padding: 1rem 0.85rem 1.35rem;
+  }
+
+  .auth-box {
+    padding: 1.25rem 1rem 1.2rem;
+  }
+
+  .brand {
+    gap: 0.25rem;
+    margin-bottom: 1.05rem;
+  }
+
+  .brand__logo {
+    height: 2.75rem;
+  }
+
+  .form-section {
+    padding: 0.95rem 0 0.25rem;
+  }
+
+  .form-section__title {
+    margin-bottom: 0.7rem;
+  }
+
+  .field {
+    margin-bottom: 0.8rem;
+  }
+
+  .label {
+    margin-bottom: 0.32rem;
+  }
+
+  .input,
+  :host ::ng-deep .bh-select__trigger {
+    height: 2.85rem;
+  }
+
+  .pwd-help {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    gap: 0.4rem;
+  }
+
+  .submit {
+    min-height: 3rem;
+    margin-top: 0.55rem;
+  }
+
+  .divider {
+    margin: 1rem 0 0.8rem;
   }
 }
 
 @media (max-width: 480px) {
-  .auth-right {
-    height: 160px;
-  }
-
   .auth-box {
     border-radius: 1.4rem;
   }

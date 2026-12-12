@@ -231,6 +231,13 @@ html[dir="rtl"] body {
   font-family: "alfontCom", sans-serif; */
 }
 
+/* Login and the other auth pages fill the window. The 1950px cap leaves empty bars beside the video. */
+html.auth-bleed body {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+
 /* You can add global styles to this file, and also import other style files */
 .pointer {
   cursor: pointer;

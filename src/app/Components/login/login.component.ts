@@ -212,7 +212,7 @@
 
 
 
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -233,7 +233,7 @@ type Step = 'login' | 'otp';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent {
+export class LoginComponent implements OnDestroy {
 
   loginForm: FormGroup;
 
@@ -306,6 +306,10 @@ export class LoginComponent {
 
     // ✅ initialize Firebase reCAPTCHA AFTER view is ready
     this.phoneAuthService.initRecaptcha('recaptcha-container');
+  }
+
+  ngOnDestroy() {
+    this.stopOtpTimer();
   }
 
   // ✅ Validator: Email OR Egyptian phone (010/011/012/015 + 8 digits)
