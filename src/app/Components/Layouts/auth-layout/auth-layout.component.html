@@ -1,3 +1,19 @@
-<app-page-transition>
-  <router-outlet></router-outlet>
-</app-page-transition>
+<div
+  class="auth-stage"
+  [class.auth-stage--wave]="showWave"
+  [class.is-register]="isRegister"
+  [class.is-hidden]="formHidden"
+>
+  <div class="liquid" *ngIf="showWave" aria-hidden="true">
+    <div class="liquid__panel" #panel>
+      <video class="liquid__video" #reel autoplay muted loop playsinline preload="auto">
+        <source src="assets/videos/bubble.mp4" type="video/mp4" />
+      </video>
+      <div class="liquid__scrim"></div>
+    </div>
+    <canvas class="liquid__canvas" #canvas></canvas>
+  </div>
+  <app-page-transition [enabled]="!showWave">
+    <router-outlet></router-outlet>
+  </app-page-transition>
+</div>

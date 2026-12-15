@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  Input,
   OnDestroy,
   ViewChild,
 } from '@angular/core';
@@ -44,6 +45,8 @@ const CONTENT_DELAY = 0.12;
 export class PageTransitionComponent implements AfterViewInit, OnDestroy {
   @ViewChild('wipe', { static: true }) wipeRef!: ElementRef<HTMLElement>;
   @ViewChild('content', { static: true }) contentRef!: ElementRef<HTMLElement>;
+  /** Set false when the host page runs its own route transition (auth login/register). */
+  @Input() enabled = true;
 
   private routerSub?: Subscription;
   private tween?: gsap.core.Timeline | gsap.core.Tween | gsap.core.Animation;
@@ -89,7 +92,7 @@ export class PageTransitionComponent implements AfterViewInit, OnDestroy {
         if (!this.ready || this.reduced) return;
 
         if (e instanceof NavigationStart) {
-          if (this.first) return;
+          if (this.first || !this.enabled) return;
 
           this.routeReady = new Promise<void>((r) => {
             this.resolveRoute = r;

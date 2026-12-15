@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.auth-stage {
+  /* width of the video panel; the login/register grid reads the same value */
+  --auth-panel-w: clamp(340px, 46vw, 900px);
+  position: relative;
+  min-height: 100dvh;
+}
+
+app-page-transition {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 100dvh;
+}
+
+/*
+ * One continuous brand backdrop for the whole page, so the area revealed behind
+ * the wavy edge is exactly the same colour as the form side.
+ */
+@media (min-width: 992px) {
+  .auth-stage--wave::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(40rem 28rem at 12% 0%, rgba(244, 117, 36, 0.1), transparent 60%),
+      radial-gradient(32rem 24rem at 90% 100%, rgba(43, 182, 207, 0.08), transparent 60%),
+      linear-gradient(180deg, #fffbf5 0%, #fff1e2 100%);
+  }
+}
+
+/* The form card fades out before the panel moves and back in once it lands. */
+.auth-stage--wave ::ng-deep .auth-box {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.auth-stage--wave.is-hidden ::ng-deep .auth-box {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.liquid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100dvh;
+  pointer-events: none;
+}
+
+.liquid__panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--auth-panel-w);
+  height: 100%;
+  overflow: hidden;
+  will-change: transform, clip-path;
+}
+
+.liquid__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.liquid__scrim {
+  display: none;
+}
+
+/* While the wave runs, the canvas draws the panel row by row on top. */
+.liquid__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .liquid {
+    z-index: 2;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .liquid__panel {
+    width: 100%;
+  }
+
+  .liquid__scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(20, 12, 8, 0.12), rgba(20, 12, 8, 0.34));
+  }
+
+  .liquid__canvas {
+    display: none !important;
+  }
+}

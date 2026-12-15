@@ -2,9 +2,6 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
-  ElementRef,
-  HostListener,
-  NgZone,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -35,20 +32,34 @@ export interface MaterialPillar {
   styleUrls: ['./materials-section.component.scss'],
 })
 export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild('sectionRef', { static: true }) sectionRef!: ElementRef<HTMLElement>;
-  @ViewChild('trackRef') trackRef?: ElementRef<HTMLElement>;
   @ViewChild('materialsCarousel') materialsCarousel?: CarouselComponent;
 
-  /** Soft display progress (lerped) — drives transform + bar. */
-  progress = 0;
+  /** Desktop shows every category as a card; phones keep the swipe carousel. */
   isDesktop = false;
-  stickyStyles: Record<string, string> = {
-    position: 'absolute',
-    top: '0',
-    left: '0',
-    right: '0',
-    width: '100%',
-  };
+
+  /** Strip that is currently open on desktop. */
+  active = 0;
+  private hoverTimer?: ReturnType<typeof setTimeout>;
+
+  /** Small delay so the layout shift of one strip opening doesn't flip-flop the next. */
+  hover(index: number): void {
+    this.cancelHover();
+    if (index === this.active) return;
+    this.hoverTimer = setTimeout(() => {
+      this.active = index;
+      this.cdr.markForCheck();
+    }, 70);
+  }
+
+  cancelHover(): void {
+    if (this.hoverTimer) clearTimeout(this.hoverTimer);
+    this.hoverTimer = undefined;
+  }
+
+  activate(index: number): void {
+    this.cancelHover();
+    this.active = index;
+  }
 
   mobileOptions: OwlOptions = {
     loop: false,
@@ -81,50 +92,26 @@ export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestr
 
   /** Keep the home section short — only the first 5 categories. */
   private readonly maxPillars = 5;
-  /** How many drink shots to cluster per category collage. */
+  /** How many drink shots to cluster per category collage (mobile carousel). */
   private readonly maxImagesPerPillar = 3;
-  /** Soft follow — lower = silkier / more lag (video-like). */
-  private readonly lerpFactor = 0.085;
-  /** Extra scroll runway per panel for a calmer pace. */
-  private readonly vhPerPanel = 1.15;
 
   pillars: MaterialPillar[] = this.buildFallbackPillars();
 
   private mediaQuery?: MediaQueryList;
   private mediaListener?: (e: MediaQueryListEvent) => void;
-  private raf = 0;
-  private lerpRaf = 0;
-  private snapTimer: ReturnType<typeof setTimeout> | null = null;
-  private targetProgress = 0;
-  private displayProgress = 0;
   private langSub?: { unsubscribe: () => void };
   private branchSub?: Subscription;
   private loadedBranchId = 0;
-  private snapping = false;
 
   constructor(
     public languageService: LanguageService,
     private api: ApiService,
     private branchService: BranchService,
-    private ngZone: NgZone,
     private cdr: ChangeDetectorRef
   ) {}
 
-  get sectionHeightVh(): number {
-    return Math.max(1, this.pillars.length) * this.vhPerPanel * 100;
-  }
-
-  get translateVw(): number {
-    return this.progress * Math.max(0, this.pillars.length - 1) * 100;
-  }
-
   get isAr(): boolean {
     return document.documentElement.dir === 'rtl';
-  }
-
-  get activeIndex(): number {
-    const n = Math.max(1, this.pillars.length - 1);
-    return Math.round(this.progress * n);
   }
 
   pillarTitle(p: MaterialPillar): string {
@@ -137,18 +124,6 @@ export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestr
 
   pillarCategory(p: MaterialPillar): string {
     return this.isAr ? p.categoryAr || p.category : p.category || p.categoryAr;
-  }
-
-  panelStyle(index: number): Record<string, string> {
-    const n = Math.max(1, this.pillars.length - 1);
-    const exact = this.progress * n;
-    const dist = Math.min(1.25, Math.abs(index - exact));
-    const opacity = String(1 - dist * 0.28);
-    const scale = String(1 - dist * 0.035);
-    return {
-      opacity,
-      transform: `scale(${scale})`,
-    };
   }
 
   ngOnInit(): void {
@@ -171,28 +146,17 @@ export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestr
     this.isDesktop = this.mediaQuery.matches;
     this.mediaListener = (e: MediaQueryListEvent) => {
       this.isDesktop = e.matches;
-      if (!e.matches) {
-        this.progress = 0;
-        this.targetProgress = 0;
-        this.displayProgress = 0;
-        this.stickyStyles = {};
-        this.stopLerp();
-      }
       this.cdr.detectChanges();
-      this.queueUpdate();
     };
     this.mediaQuery.addEventListener('change', this.mediaListener);
     this.cdr.detectChanges();
-    this.queueUpdate();
   }
 
   ngOnDestroy(): void {
     if (this.mediaQuery && this.mediaListener) {
       this.mediaQuery.removeEventListener('change', this.mediaListener);
     }
-    if (this.raf) cancelAnimationFrame(this.raf);
-    this.stopLerp();
-    if (this.snapTimer) clearTimeout(this.snapTimer);
+    this.cancelHover();
     this.langSub?.unsubscribe();
     this.branchSub?.unsubscribe();
   }
@@ -204,13 +168,6 @@ export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestr
     };
   }
 
-  @HostListener('window:scroll')
-  @HostListener('window:resize')
-  onScroll(): void {
-    this.queueUpdate();
-    this.scheduleSnap();
-  }
-
   private loadPillars(branchId: number): void {
     this.api.GetAllProducts(branchId).subscribe({
       next: (res) => {
@@ -218,7 +175,6 @@ export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestr
         if (next.length >= 1) {
           this.pillars = next;
           this.cdr.markForCheck();
-          this.queueUpdate();
         }
       },
       error: () => {
@@ -446,117 +402,5 @@ export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestr
         ]
       ),
     ];
-  }
-
-  private queueUpdate(): void {
-    if (!this.isDesktop) return;
-    if (this.raf) return;
-    this.raf = requestAnimationFrame(() => {
-      this.raf = 0;
-      this.updateFromScroll();
-    });
-  }
-
-  private updateFromScroll(): void {
-    const el = this.sectionRef?.nativeElement;
-    if (!el) return;
-
-    const rect = el.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const total = el.offsetHeight - vh;
-    const scrolled = Math.min(Math.max(-rect.top, 0), Math.max(total, 0));
-    const nextProgress = total > 0 ? scrolled / total : 0;
-
-    let nextSticky: Record<string, string>;
-    if (rect.top > 0) {
-      nextSticky = {
-        position: 'absolute',
-        top: '0',
-        left: '0',
-        right: '0',
-        width: '100%',
-      };
-    } else if (rect.bottom <= vh) {
-      nextSticky = {
-        position: 'absolute',
-        top: 'auto',
-        bottom: '0',
-        left: '0',
-        right: '0',
-        width: '100%',
-      };
-    } else {
-      nextSticky = {
-        position: 'fixed',
-        top: '0',
-        left: '0',
-        right: '0',
-        width: '100%',
-      };
-    }
-
-    this.targetProgress = nextProgress;
-
-    this.ngZone.run(() => {
-      this.stickyStyles = nextSticky;
-      this.cdr.markForCheck();
-    });
-
-    this.startLerp();
-  }
-
-  private startLerp(): void {
-    if (this.lerpRaf) return;
-
-    const tick = () => {
-      const diff = this.targetProgress - this.displayProgress;
-      if (Math.abs(diff) < 0.0004) {
-        this.displayProgress = this.targetProgress;
-        this.lerpRaf = 0;
-      } else {
-        this.displayProgress += diff * this.lerpFactor;
-        this.lerpRaf = requestAnimationFrame(tick);
-      }
-
-      this.ngZone.run(() => {
-        this.progress = this.displayProgress;
-        this.cdr.markForCheck();
-      });
-    };
-
-    this.lerpRaf = requestAnimationFrame(tick);
-  }
-
-  private stopLerp(): void {
-    if (this.lerpRaf) {
-      cancelAnimationFrame(this.lerpRaf);
-      this.lerpRaf = 0;
-    }
-  }
-
-  private scheduleSnap(): void {
-    if (!this.isDesktop || this.snapping) return;
-    if (this.snapTimer) clearTimeout(this.snapTimer);
-    this.snapTimer = setTimeout(() => this.snapToNearestPanel(), 140);
-  }
-
-  private snapToNearestPanel(): void {
-    const el = this.sectionRef?.nativeElement;
-    if (!el || !this.isDesktop) return;
-
-    const steps = Math.max(1, this.pillars.length - 1);
-    const nearest = Math.round(this.targetProgress * steps) / steps;
-    if (Math.abs(nearest - this.targetProgress) < 0.02) return;
-
-    const vh = window.innerHeight;
-    const total = Math.max(1, el.offsetHeight - vh);
-    const sectionTop = el.getBoundingClientRect().top + window.scrollY;
-    const targetY = sectionTop + nearest * total;
-
-    this.snapping = true;
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-    setTimeout(() => {
-      this.snapping = false;
-    }, 420);
   }
 }

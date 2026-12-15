@@ -23,7 +23,7 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   min-height: 100dvh;
   display: grid;
   /* The reel is 9:16. Matching the column to the screen height shows the whole cup instead of a random crop. */
-  grid-template-columns: minmax(0, 1fr) clamp(260px, calc(100dvh * 9 / 16), 42vw);
+  grid-template-columns: minmax(0, 1fr) var(--auth-panel-w, clamp(260px, calc(100dvh * 9 / 16), 42vw));
   background:
     radial-gradient(40rem 28rem at 12% 0%, rgba($orange, 0.1), transparent 60%),
     radial-gradient(32rem 24rem at 90% 100%, rgba($teal, 0.08), transparent 60%),
@@ -492,6 +492,40 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   background: linear-gradient(to left, rgba($cream, 0.55), transparent 14%);
 }
 
+@media (min-width: 992px) {
+  :host-context(.auth-stage--wave) .auth-shell {
+    background: transparent;
+  }
+
+  /* the page backdrop (auth layout) is shared with the wave area, so no own background here */
+  :host-context(.auth-stage--wave) .auth-left {
+    background: transparent;
+  }
+
+  :host-context(.auth-stage--wave) .auth-right {
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  :host-context(.auth-stage.is-register) .auth-shell {
+    grid-template-columns: var(--auth-panel-w, clamp(260px, calc(100dvh * 9 / 16), 42vw)) minmax(0, 1fr);
+  }
+
+  :host-context(.auth-stage.is-register) .auth-left {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-start;
+    padding-inline-start: clamp(1.75rem, 4vw, 3.25rem);
+    padding-inline-end: clamp(1rem, 3vw, 2rem);
+  }
+
+  :host-context(.auth-stage.is-register) .auth-right {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
 /* ===== responsive ===== */
 @media (max-width: 991.98px) {
   .auth-shell {
@@ -508,6 +542,10 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
     height: 100dvh;
     border-radius: 0;
     box-shadow: none;
+  }
+
+  :host-context(.auth-stage--wave) .auth-right {
+    display: none;
   }
 
   .img-layer {
@@ -586,5 +624,6 @@ $font: var(--font-app, 'Nunito', system-ui, sans-serif);
   .submit,
   .submit__arrow {
     transition: none;
+    animation: none;
   }
 }
