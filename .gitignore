@@ -43,3 +43,6 @@ Thumbs.db
 
 # Recipe video render output
 /renders
+
+# Local site report
+/Bubble-Hope-Site-Report.html
