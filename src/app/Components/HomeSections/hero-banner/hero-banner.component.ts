@@ -48,6 +48,9 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   readonly showAppSlide = true;
 
+  /** Christmas specials showcase — the first slide of the hero carousel. */
+  readonly showXmasSlide = true;
+
   /** New-product launch (Scoop Cookies), shown between the brand slides and the API ads. */
   readonly showLaunchSlide = isLaunchCampaignVisible();
 
@@ -247,20 +250,51 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.applyBranchPack(this.branchService.getCurrentBranch() ?? 2);
   }
 
-  /** chill + promo + focus (+ optional offer + app) */
+  /**
+   * Coded slides in display order: Christmas specials, chill, focus, (app), (offer), (launch).
+   * API ads follow. Every index below is derived from this list.
+   */
+  private get brandKeys(): string[] {
+    const keys: string[] = [];
+    if (this.showXmasSlide) keys.push('xmas');
+    keys.push('chill', 'focus');
+    if (this.showAppSlide) keys.push('app');
+    if (this.showOfferSlide) keys.push('offer');
+    if (this.showLaunchSlide) keys.push('launch');
+    return keys;
+  }
+
+  /** Is the slide with this key the one on screen? */
+  is(key: string): boolean {
+    return this.brandKeys[this.activeIndex] === key;
+  }
+
+  private indexOfKey(key: string): number {
+    return this.brandKeys.indexOf(key);
+  }
+
   get brandSlideCount(): number {
-    let n = 3;
-    if (this.showOfferSlide) n += 1;
-    if (this.showAppSlide) n += 1;
-    return n;
+    return this.brandKeys.length;
+  }
+
+  get xmasSlideIndex(): number {
+    return this.indexOfKey('xmas');
+  }
+
+  get chillSlideIndex(): number {
+    return this.indexOfKey('chill');
+  }
+
+  get focusSlideIndex(): number {
+    return this.indexOfKey('focus');
   }
 
   get offerSlideIndex(): number {
-    return this.showAppSlide ? 4 : 3;
+    return this.indexOfKey('offer');
   }
 
   get appSlideIndex(): number {
-    return 3;
+    return this.indexOfKey('app');
   }
 
   get offerDrinks(): FocusProduct[] {
@@ -287,11 +321,11 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get launchSlideIndex(): number {
-    return this.brandSlideCount;
+    return this.indexOfKey('launch');
   }
 
   get adSlideOffset(): number {
-    return this.brandSlideCount + (this.showLaunchSlide ? 1 : 0);
+    return this.brandSlideCount;
   }
 
   get slideCount(): number {
@@ -315,10 +349,10 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
       if (!id) return;
       this.applyBranchPack(id);
       this.cdr.detectChanges();
-      if (this.activeIndex === 0 || this.activeIndex === 2) {
+      if (this.is('chill') || this.is('focus')) {
         setTimeout(() => this.playIntro(), 40);
       }
-      if (this.activeIndex === 2) {
+      if (this.is('focus')) {
         setTimeout(() => this.layoutFocus(true), 80);
       }
     });
@@ -387,7 +421,7 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeIndex = clamped;
     this.cdr.detectChanges();
     if (clamped < this.brandSlideCount) setTimeout(() => this.playIntro(), 40);
-    if (clamped === 2) {
+    if (clamped === this.focusSlideIndex) {
       this.startFocusSpin();
       setTimeout(() => this.layoutFocus(true), 80);
     } else {
@@ -450,7 +484,7 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @HostListener('window:resize')
   onResize(): void {
-    if (this.activeIndex === 2) {
+    if (this.is('focus')) {
       this.layoutFocus(false);
     }
   }
@@ -624,8 +658,8 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stopAutoplay();
     if (this.slideCount < 2) return;
     // Stay longer on the focus showcase and the launch deck
-    const isLaunch = this.showLaunchSlide && this.activeIndex === this.launchSlideIndex;
-    const ms = isLaunch ? 24000 : this.activeIndex === 2 ? 12000 : 6500;
+    // (the Christmas slide has its own 7s drink rotation, so give it two or three drinks)
+    const ms = this.is('launch') ? 24000 : this.is('xmas') ? 18000 : this.is('focus') ? 12000 : 6500;
     this.autoTimer = setInterval(() => this.next(), ms);
   }
 
@@ -737,22 +771,19 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
   private playIntro(): void {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    if (this.activeIndex === 2) {
+    if (this.is('focus')) {
       this.layoutFocus(false);
       this.startFocusSpin();
       return;
     }
 
-    const selector =
-      this.activeIndex === 0
-        ? '.chill.is-active'
-        : this.activeIndex === 1
-          ? '.promo.is-active'
-          : this.showOfferSlide && this.activeIndex === this.offerSlideIndex
-            ? '.offer.is-active'
-            : this.showAppSlide && this.activeIndex === this.appSlideIndex
-              ? '.app.is-active'
-              : null;
+    const selector = this.is('chill')
+      ? '.chill.is-active'
+      : this.is('offer')
+        ? '.offer.is-active'
+        : this.is('app')
+          ? '.app.is-active'
+          : null;
     if (!selector) return;
 
     const slide = this.heroRoot.nativeElement.querySelector(selector) as HTMLElement | null;
@@ -793,7 +824,7 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         const targets =
-          this.activeIndex === 0
+          this.is('chill')
             ? [
                 '.chill__brand',
                 '.chill__eyebrow',
@@ -814,7 +845,7 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
         gsap.set(targets, { clearProps: 'all', opacity: 1 });
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-        if (this.activeIndex === 0) {
+        if (this.is('chill')) {
           tl.from('.chill__brand', { y: 16, duration: 0.4, clearProps: 'transform' })
             .from('.chill__eyebrow', { y: 12, duration: 0.35, clearProps: 'transform' }, '-=0.2')
             .from(

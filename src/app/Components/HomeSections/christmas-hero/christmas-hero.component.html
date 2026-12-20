@@ -1,0 +1,119 @@
+<section
+  #root
+  class="xh"
+  [attr.dir]="isAr ? 'rtl' : 'ltr'"
+  [attr.lang]="isAr ? 'ar' : 'en'"
+  aria-labelledby="xh-title"
+>
+  <div class="xh__inner">
+    <!-- Editorial copy (right column in RTL) -->
+    <div class="xh__copy">
+      <span class="xh__eyebrow xh__reveal">
+        <span class="xh__spark" aria-hidden="true"></span>
+        {{ isAr ? 'إصدار الكريسماس • لفترة محدودة' : 'Christmas edition • Limited time' }}
+      </span>
+
+      <h1 id="xh-title" class="xh__title xh__reveal">
+        <span class="xh__title-line">{{ isAr ? 'الكريسماس جه' : 'Christmas is here' }}</span>
+        <span class="xh__title-line xh__title-line--accent">{{ isAr ? 'وكوبايتك جاهزة' : 'and your cup is ready' }}</span>
+      </h1>
+
+      <!-- Front drink: re-animated by GSAP whenever it changes -->
+      <div class="xh__info xh__reveal" aria-live="polite">
+        <p class="xh__drink-name">{{ name(active) }}</p>
+        <p class="xh__drink-latin" dir="ltr" *ngIf="isAr">{{ active.latin }}</p>
+        <p class="xh__drink-desc">{{ desc(active) }}</p>
+      </div>
+
+      <div class="xh__actions xh__reveal">
+        <a class="xh__cta xh__cta--primary" routerLink="/products" [queryParams]="productsQuery">
+          {{ isAr ? 'اطلب مشاريب الكريسماس' : 'Order Christmas drinks' }}
+          <i class="bi" [ngClass]="isAr ? 'bi-arrow-left' : 'bi-arrow-right'" aria-hidden="true"></i>
+        </a>
+        <a class="xh__cta xh__cta--ghost" routerLink="/products">
+          {{ isAr ? 'شوف المنيو كامل' : 'See the full menu' }}
+        </a>
+      </div>
+
+      <!-- The one and only selector -->
+      <div
+        class="xh__switcher xh__reveal"
+        role="tablist"
+        [attr.aria-label]="isAr ? 'اختار مشروب الكريسماس' : 'Choose a Christmas drink'"
+      >
+        <button
+          *ngFor="let d of drinks; let i = index; trackBy: trackById"
+          type="button"
+          role="tab"
+          class="xh__pill"
+          [class.is-active]="activeIndex === i"
+          [class.is-cycling]="activeIndex === i && autoCycle && !reducedMotion"
+          [style.--cycle]="cycleMs + 'ms'"
+          [attr.aria-selected]="activeIndex === i"
+          (click)="choose(i)"
+        >
+          <img class="xh__pill-thumb" [src]="d.thumb" alt="" width="30" height="30" loading="lazy" draggable="false" />
+          <span class="xh__pill-name">{{ short(d) }}</span>
+          <span class="xh__pill-bar" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fanned 3-card deck -->
+    <div class="xh__stage">
+      <div class="xh__bloom" aria-hidden="true">
+        <span
+          *ngFor="let d of drinks; let i = index"
+          class="xh__bloom-layer"
+          [ngClass]="'xh__bloom-layer--' + d.id"
+          [class.is-on]="activeIndex === i"
+        ></span>
+      </div>
+
+      <div #deck class="xh__deck">
+        <div
+          *ngFor="let d of drinks; let i = index; trackBy: trackById"
+          class="xh__card"
+          [class.is-front]="activeIndex === i"
+          [attr.role]="activeIndex === i ? null : 'button'"
+          [attr.tabindex]="activeIndex === i ? null : 0"
+          [attr.aria-label]="activeIndex === i ? null : name(d)"
+          (click)="onCard(i)"
+          (keydown.enter)="onCard(i)"
+          (keydown.space)="onCard(i); $event.preventDefault()"
+        >
+          <div class="xh__card-float">
+            <div class="xh__card-media">
+              <!-- Poster is always there, so a card never flashes empty while its video loads -->
+              <img
+                class="xh__img"
+                [class.xh__img--zoom]="!d.video"
+                [src]="d.poster"
+                [alt]="activeIndex === i ? d.latin : ''"
+                draggable="false"
+              />
+              <video
+                *ngIf="activeIndex === i && d.video"
+                class="xh__video"
+                muted
+                [muted]="true"
+                autoplay
+                loop
+                playsinline
+                preload="metadata"
+                disablepictureinpicture
+                [poster]="d.poster"
+                [attr.aria-label]="name(d)"
+                (loadedmetadata)="onVideoMeta($event)"
+              >
+                <source [src]="d.video.webm" type="video/webm" />
+                <source [src]="d.video.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <span class="xh__tag" *ngIf="activeIndex === i">{{ tag(d) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

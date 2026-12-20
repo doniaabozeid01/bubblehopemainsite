@@ -61,6 +61,8 @@ import { AnimatedPriceComponent } from './Components/animated-price/animated-pri
 import { ProductCardTiltDirective } from './Components/products/product-card-tilt.directive';
 import { MaterialsSectionComponent } from './Components/HomeSections/materials-section/materials-section.component';
 import { HeroBannerComponent } from './Components/HomeSections/hero-banner/hero-banner.component';
+import { SnowfallComponent } from './Components/snowfall/snowfall.component';
+import { ChristmasHeroComponent } from './Components/HomeSections/christmas-hero/christmas-hero.component';
 import { AnytimeClockComponent } from './Components/HomeSections/anytime-clock/anytime-clock.component';
 import { RabahniSectionComponent } from './Components/HomeSections/rabahni-section/rabahni-section.component';
 import { RabahniPromoModalComponent } from './Components/HomeSections/rabahni-promo-modal/rabahni-promo-modal.component';
@@ -68,6 +70,9 @@ import { AnnouncementBarComponent } from './Components/announcement-bar/announce
 import { RecipeMotionComponent } from './Components/HomeSections/recipe-motion/recipe-motion.component';
 import { LaunchCampaignComponent } from './Components/HomeSections/launch-campaign/launch-campaign.component';
 import { RecipeRenderComponent } from './Components/HomeSections/recipe-motion/recipe-render.component';
+import { LoyaMorningClubSectionComponent } from './Components/HomeSections/loya-morning-club-section/loya-morning-club-section.component';
+import { MorningClubComponent } from './Components/morning-club/morning-club.component';
+import { BiPipe } from './utils/bi.pipe';
 
 
 
@@ -100,6 +105,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     HomeComponent,
     AdvertiseCarouselComponent,
     HeroBannerComponent,
+    ChristmasHeroComponent,
+    SnowfallComponent,
     MainCategoriesComponent,
     RawMaterialCategoriesComponent,
     MobileAdvertiseComponent,
@@ -133,6 +140,9 @@ export function HttpLoaderFactory(http: HttpClient) {
     RecipeMotionComponent,
     LaunchCampaignComponent,
     RecipeRenderComponent,
+    LoyaMorningClubSectionComponent,
+    MorningClubComponent,
+    BiPipe,
   ],
   imports: [
     BrowserModule,

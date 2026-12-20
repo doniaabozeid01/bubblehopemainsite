@@ -1,6 +1,7 @@
 <section
   #heroRoot
   class="hero-banner"
+  [class.is-xmas]="is('xmas')"
   aria-roledescription="carousel"
   [attr.aria-label]="'home.heroAdsAria' | translate"
   [attr.dir]="(languageService.languageChanged$ | async) === 'ar' ? 'rtl' : 'ltr'"
@@ -9,11 +10,21 @@
   (pointercancel)="onSwipeCancel()"
 >
   <div class="hero-banner__stage">
+    <!-- 0) Christmas specials showcase -->
+    <section
+      *ngIf="showXmasSlide"
+      class="xmas"
+      [class.is-active]="is('xmas')"
+      [attr.aria-hidden]="!is('xmas')"
+    >
+      <app-christmas-hero [slideActive]="is('xmas')"></app-christmas-hero>
+    </section>
+
     <!-- 1) Chill — 3 bands + drink -->
     <section
       class="chill"
-      [class.is-active]="activeIndex === 0"
-      [attr.aria-hidden]="activeIndex !== 0"
+      [class.is-active]="is('chill')"
+      [attr.aria-hidden]="!is('chill')"
     >
       <div class="chill__bands" aria-hidden="true">
         <span class="chill__band chill__band--matcha"></span>
@@ -53,48 +64,11 @@
       <span class="chill-pearl chill-pearl--d" aria-hidden="true"></span>
     </section>
 
-    <!-- 2) Handmade promo — Burstin' Delight (was missing) -->
-    <section
-      class="promo"
-      [class.is-active]="activeIndex === 1"
-      [attr.aria-hidden]="activeIndex !== 1"
-    >
-      <div class="promo__inner">
-        <div class="promo__copy">
-          <p class="promo__brand">{{ promoCopy.brand }}</p>
-          <p class="promo__eyebrow">{{ promoCopy.eyebrow }}</p>
-          <h2 class="promo__title">
-            <span class="promo__title-row">
-              <span class="promo__title-line">{{ promoCopy.title1 }}</span>
-              <span class="promo__title-line promo__title-line--accent">{{ promoCopy.title2 }}</span>
-            </span>
-            <span class="promo__title-line">{{ promoCopy.title3 }}</span>
-          </h2>
-          <p class="promo__subtitle">{{ promoCopy.subtitle }}</p>
-          <div class="promo__actions">
-            <a class="promo__cta promo__cta--primary" href="https://offers.bubblehope.com" target="_blank" rel="noopener">
-              {{ promoCopy.order }}
-            </a>
-            <a class="promo__cta promo__cta--ghost" routerLink="/products">{{ promoCopy.menu }}</a>
-          </div>
-        </div>
-        <div class="promo__visual">
-          <img
-            class="promo__img"
-            [src]="promoImage"
-            alt="Bubble Hope cups"
-            draggable="false"
-            loading="lazy"
-          />
-        </div>
-      </div>
-    </section>
-
     <!-- 3) Focus Slider — polished product showcase -->
     <section
       class="focus"
-      [class.is-active]="activeIndex === 2"
-      [attr.aria-hidden]="activeIndex !== 2"
+      [class.is-active]="is('focus')"
+      [attr.aria-hidden]="!is('focus')"
       [style.--f-a]="focusTheme.a"
       [style.--f-b]="focusTheme.b"
     >

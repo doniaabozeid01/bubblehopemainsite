@@ -129,3 +129,40 @@ $orange-deep: #f06a00;
     display: none;
   }
 }
+
+// Christmas link: crimson chip with a white ring so it stands out on the orange strip.
+// Loya Morning Club link: magenta chip, same shape.
+.ab__xmas,
+.ab__loya {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.9rem;
+  // styles.scss forces  to 35px on mobile; the chip must follow the strip's own size
+  font-size: inherit !important;
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #c81e2b, #e23a46);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 4px 10px -4px rgba(90, 8, 16, 0.65);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1.5px #fff, 0 6px 12px -4px rgba(90, 8, 16, 0.75);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+// Magenta variant for the Loya chip (declared after the shared block so it wins)
+.ab__loya {
+  background: linear-gradient(135deg, #e11d6b, #ff5c8a);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 4px 10px -4px rgba(90, 11, 47, 0.65);
+
+  &:hover {
+    box-shadow: 0 0 0 1.5px #fff, 0 6px 12px -4px rgba(90, 11, 47, 0.75);
+  }
+}

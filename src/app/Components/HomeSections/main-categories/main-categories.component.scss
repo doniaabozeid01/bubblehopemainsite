@@ -2,9 +2,9 @@ $cream: #fffbf5;
 $ink: #1e293b;
 $muted: #64748b;
 $orange: #ff7304;
-/* Gentle in-out curve: the old one was almost all "start", which read as a jerk. */
-$ease: cubic-bezier(0.45, 0.05, 0.2, 1);
-$dur: 0.85s;
+/* Same snappy ease-out + timing as the "What Goes Into Every Cup" strips. */
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$dur: 0.7s;
 
 :host {
   display: block;
@@ -64,15 +64,11 @@ $dur: 0.85s;
     transform: translateX(-50%) translateY(-6px);
   }
 
-  .acc__media {
-    transform: translateX(-50%) scale(1);
-  }
-
   .acc__open {
     opacity: 1;
     transform: none;
     pointer-events: auto;
-    transition-delay: 0.3s;
+    transition-delay: 0.2s;
   }
 }
 
@@ -200,17 +196,17 @@ $dur: 0.85s;
   text-overflow: ellipsis;
 }
 
-/* product: fixed width so the strip animation never reflows the image */
+/* product: as wide as its strip, so it grows/shrinks with the flex-grow transition itself
+   (pure CSS, no per-frame JS) — object-fit keeps the cup undistorted and bottom-aligned */
 .acc__media {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 1.2rem;
   z-index: 1;
-  width: 300px;
   height: 66%;
-  transform: translateX(-50%) scale(0.2);
-  transform-origin: 50% 100%;
-  /* scale is set from the strip's measured width (see component), so no transition here */
+  max-height: 300px;
+  padding-inline: 0.2rem;
   pointer-events: none;
 }
 
@@ -334,10 +330,6 @@ $dur: 0.85s;
 
 /* narrower laptops/tablets: smaller thumbnails so thin strips are not clipped */
 @media (max-width: 1199.98px) {
-  .acc__media {
-    transform: translateX(-50%) scale(0.12);
-  }
-
   .acc__strip-name {
     font-size: 0.95rem;
   }
@@ -381,7 +373,7 @@ $dur: 0.85s;
   }
 
   .acc__media {
-    width: 100%;
+    max-height: none;
     padding-inline: 1.1rem;
   }
 

@@ -902,3 +902,235 @@ $cream: #fffbf5;
     transform: none !important;
   }
 }
+
+
+/* ================================================================ Loya Morning Club variant */
+$loya-magenta: #e11d6b;
+$loya-deep: #d81b60;
+$loya-coral: #ff5c8a;
+$loya-plum: #5a0b2f;
+
+.rabahni-card--loya {
+  background:
+    radial-gradient(ellipse 70% 80% at 12% 88%, rgba($loya-coral, 0.2), transparent 58%),
+    radial-gradient(ellipse 55% 50% at 92% 8%, rgba($loya-magenta, 0.16), transparent 52%),
+    linear-gradient(165deg, #fffefe 0%, #fff1f6 52%, #ffe0ec 100%);
+  box-shadow:
+    0 0 0 1px rgba($loya-magenta, 0.12),
+    0 0 90px -18px rgba($loya-magenta, 0.55),
+    0 40px 80px -28px rgba(8, 12, 24, 0.62);
+
+  .rabahni-badge {
+    background: rgba($loya-magenta, 0.12);
+    color: $loya-deep;
+    box-shadow: inset 0 0 0 1px rgba($loya-magenta, 0.16);
+
+    &::before {
+      background: $loya-coral;
+      box-shadow: 0 0 0 4px rgba($loya-coral, 0.25);
+    }
+  }
+
+  .rabahni-timer__progress {
+    stroke: $loya-magenta;
+  }
+
+  .rabahni-skip:hover .rabahni-skip__x {
+    background: $loya-magenta;
+  }
+
+  .rabahni-glow {
+    background: radial-gradient(circle, rgba($loya-coral, 0.3), transparent 68%);
+  }
+
+  .rabahni-confetti {
+    .c0, .c3 { background: $loya-coral; }
+    .c1, .c4 { background: $loya-magenta; }
+    .c2 { background: #ffc2d6; }
+    .c5 { background: #fff; }
+    span:nth-child(7), span:nth-child(9) { background: $loya-coral; }
+    span:nth-child(10) { background: #ffc2d6; }
+  }
+
+  .rabahni-headline {
+    color: $loya-plum;
+  }
+
+  .rabahni-foot {
+    color: rgba($loya-plum, 0.6);
+  }
+}
+
+.loya-kicker {
+  align-self: flex-start;
+  margin-bottom: 0.45rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: $loya-deep;
+  background: rgba($loya-magenta, 0.1);
+}
+
+.loya-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: $loya-deep;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgba($loya-magenta, 0.22);
+  }
+
+  &__warn {
+    color: #fff !important;
+    background: $loya-deep !important;
+    box-shadow: none !important;
+  }
+}
+
+.loya-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.85rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: 'Nunito', system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, $loya-magenta, $loya-deep 60%, #b3124f);
+  box-shadow: 0 16px 28px -14px rgba($loya-magenta, 0.9);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 32px -14px rgba($loya-magenta, 1);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba($loya-magenta, 0.4);
+    outline-offset: 3px;
+  }
+}
+
+.loya-visual {
+  position: relative;
+  width: 100%;
+  border-radius: 1.2rem;
+  box-shadow:
+    0 28px 44px -22px rgba($loya-plum, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.loya-visual__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+.loya-visual__price {
+  position: absolute;
+  inset-block-start: -0.7rem;
+  inset-inline-end: -0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 1rem;
+  line-height: 1;
+  color: $loya-deep;
+  background: #fff;
+  box-shadow: 0 12px 24px -10px rgba($loya-plum, 0.7);
+  font-family: 'Nunito', system-ui, sans-serif;
+
+  b {
+    font-family: 'Grandstander', cursive;
+    font-size: 1.7rem;
+    font-weight: 800;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  small {
+    margin-top: 0.12rem;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: $loya-plum;
+  }
+}
+
+.rabahni-body.loya-body {
+  .loya-stage {
+    max-width: none;
+    min-height: 0;
+    padding: 0.6rem 0.4rem 0;
+    width: 100%;
+  }
+
+  .loya-copy {
+    max-width: none;
+  }
+
+  @media (min-width: 720px) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1rem 1.75rem;
+    align-items: center;
+
+    .loya-copy {
+      max-width: 26rem;
+    }
+  }
+
+  @media (max-width: 719.98px) {
+    .loya-kicker {
+      display: none;
+    }
+
+    .loya-chips {
+      justify-content: center;
+      margin-bottom: 0.6rem;
+
+      li {
+        font-size: 0.68rem;
+        padding: 0.22rem 0.5rem;
+      }
+    }
+
+    .loya-cta {
+      padding: 0.72rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .loya-visual {
+      /* shrink the card image on short phones so the CTA always stays inside the modal */
+      max-width: clamp(200px, calc((100svh - 380px) * 1.5), 340px);
+      margin-inline: auto;
+    }
+  }
+}

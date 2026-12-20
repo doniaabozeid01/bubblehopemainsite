@@ -1,0 +1,91 @@
+<section
+  *ngIf="config.enabled && (languageService.languageChanged$ | async) as lang"
+  class="lmc"
+  #root
+  id="loya-morning-club"
+  [attr.dir]="lang === 'ar' ? 'rtl' : 'ltr'"
+  [attr.aria-label]="offer.title | bi: lang"
+>
+  <div class="lmc__card">
+    <div class="lmc__blob lmc__blob--a" aria-hidden="true"></div>
+    <div class="lmc__blob lmc__blob--b" aria-hidden="true"></div>
+    <div class="lmc__sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+    <div class="lmc__copy">
+      <span class="lmc__eyebrow">
+        <span class="lmc__dot" aria-hidden="true"></span>
+        {{ copy.eyebrow | bi: lang }}
+      </span>
+
+      <h2 class="lmc__title">
+        {{ offer.title | bi: lang }}
+      </h2>
+      <p class="lmc__tagline">{{ offer.tagline | bi: lang }}</p>
+      <p class="lmc__lead">{{ copy.homeLead | bi: lang }}</p>
+
+      <ul class="lmc__pills" [attr.aria-label]="copy.pilotLabel | bi: lang">
+        <li class="lmc__pill lmc__pill--solid">
+          <i class="bi bi-stars" aria-hidden="true"></i>{{ offer.pilot | bi: lang }}
+        </li>
+        <li class="lmc__pill" *ngFor="let b of branches">
+          <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ b.name | bi: lang }}
+        </li>
+        <li class="lmc__pill lmc__pill--warn">
+          <i class="bi bi-shop" aria-hidden="true"></i>{{ offer.dineInOnly | bi: lang }}
+        </li>
+      </ul>
+
+      <ul class="lmc__pillars">
+        <li *ngFor="let p of pillars">
+          <a
+            class="lmc__pillar"
+            routerLink="/morning-club"
+            [fragment]="p.fragment"
+          >
+            <span class="lmc__pillar-icon"><i class="bi" [ngClass]="p.pillar.icon" aria-hidden="true"></i></span>
+            <span class="lmc__pillar-text">
+              <strong>{{ p.pillar.short | bi: lang }}</strong>
+              <small>
+                {{ copy.fromPrice | bi: lang }}
+                <b>{{ p.from }}</b>
+                {{ copy.currency | bi: lang }}
+              </small>
+            </span>
+          </a>
+        </li>
+      </ul>
+
+      <a class="lmc__cta" routerLink="/morning-club">
+        {{ copy.explore | bi: lang }}
+        <i class="bi lmc__cta-arrow" [ngClass]="lang === 'ar' ? 'bi-arrow-left' : 'bi-arrow-right'" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="lmc__stage">
+      <div
+        class="lmc__tilt"
+        #tilt
+        (pointermove)="onTilt($event)"
+        (pointerleave)="resetTilt()"
+      >
+        <div class="lmc__float">
+          <img
+            class="lmc__mockup"
+            [src]="config.mockupImagePath"
+            width="1600"
+            height="1066"
+            [alt]="offer.title.en + ' — ' + offer.issuer.en"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+
+      <div class="lmc__price">
+        <b>{{ offer.price }}</b>
+        <span>{{ copy.currency | bi: lang }}<small>/ {{ offer.validityDays }} {{ copy.days | bi: lang }}</small></span>
+      </div>
+      <p class="lmc__issuer">{{ offer.issuer | bi: lang }}</p>
+    </div>
+  </div>
+</section>

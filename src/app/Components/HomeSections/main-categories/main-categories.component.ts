@@ -3,7 +3,6 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
-  HostListener,
   NgZone,
   OnDestroy,
   OnInit,
@@ -32,7 +31,6 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
   set active(value: number) {
     if (value === this._active) return;
     this._active = value;
-    this.followStrips();
   }
 
   private langSub?: Subscription;
@@ -40,7 +38,7 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
   private observer?: IntersectionObserver;
   private inView = false;
   private hovering = false;
-  private readonly cycleMs = 3600;
+  private readonly cycleMs = 3000;
 
   trackById = (_: number, cat: any) => cat.id;
 
@@ -88,66 +86,6 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
     this.observer?.disconnect();
     this.cancelPending();
     this.stopCycle();
-    if (this.scaleRaf) cancelAnimationFrame(this.scaleRaf);
-  }
-
-  // ── product size follows the strip's real width ─────────────────────
-  // The strip width is animated on the main thread (flex-grow). If the product's scale ran as a
-  // separate compositor animation, the two drifted apart on slower machines and the image shook
-  // inside the card. Deriving the scale from the strip's measured width, in the same frame, keeps
-  // them locked together: any slowdown stalls both instead of making one wobble against the other.
-  private scaleRaf = 0;
-  private scaleUntil = 0;
-  private readonly scaleTailMs = 1100;
-
-  private get minScale(): number {
-    return window.innerWidth < 1200 ? 0.12 : 0.2;
-  }
-
-  /** Apply the right product scale to every strip right now. */
-  private syncScales(): void {
-    const track = this.track?.nativeElement;
-    if (!track) return;
-    const panels = Array.from(track.children) as HTMLElement[];
-    if (!this.isDesktop) {
-      // phones/tablets: every card is open, CSS owns the look
-      panels.forEach((p) => {
-        const media = p.querySelector('.acc__media') as HTMLElement | null;
-        if (media) media.style.transform = '';
-      });
-      return;
-    }
-    const n = panels.length;
-    if (n < 2) return;
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    const closed = (track.clientWidth - gap * (n - 1)) / (n - 1 + 5.6);
-    const open = closed * 5.6;
-    const min = this.minScale;
-    for (const p of panels) {
-      const media = p.querySelector('.acc__media') as HTMLElement | null;
-      if (!media) continue;
-      const t = Math.min(1, Math.max(0, (p.getBoundingClientRect().width - closed) / (open - closed)));
-      media.style.transform = `translateX(-50%) scale(${(min + (1 - min) * t).toFixed(4)})`;
-    }
-  }
-
-  /** Keep the scale in step with the strips for as long as they are moving. */
-  private followStrips(): void {
-    if (typeof window === 'undefined') return;
-    this.scaleUntil = performance.now() + this.scaleTailMs;
-    if (this.scaleRaf) return;
-    this.zone.runOutsideAngular(() => {
-      const tick = () => {
-        this.syncScales();
-        this.scaleRaf = performance.now() < this.scaleUntil ? requestAnimationFrame(tick) : 0;
-      };
-      this.scaleRaf = requestAnimationFrame(tick);
-    });
-  }
-
-  @HostListener('window:resize')
-  onResize(): void {
-    this.syncScales();
   }
 
   private get isDesktop(): boolean {
@@ -171,7 +109,6 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
         this.preloadImages(this.categories);
         this.active = 0;
         this.cdr.detectChanges();
-        this.syncScales();
         setTimeout(() => this.revealCached());
         this.startCycle();
       },
@@ -262,8 +199,8 @@ export class MainCategoriesComponent implements OnInit, AfterViewInit, OnDestroy
   private lastX = 0;
   private activatedX = -9999;
   private lockUntil = 0;
-  private readonly settleMs = 950;
-  private readonly intentMs = 90;
+  private readonly settleMs = 450;
+  private readonly intentMs = 70;
   private readonly moveThreshold = 12;
 
   private setActive(i: number): void {

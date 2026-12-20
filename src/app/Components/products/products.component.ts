@@ -51,6 +51,7 @@ export class ProductsComponent implements OnDestroy {
   private branchSub?: Subscription;
   private destroyed = false;
   private routeSub?: Subscription;
+  private querySub?: Subscription;
   private langSub?: Subscription;
   private searchTimer?: ReturnType<typeof setTimeout>;
   private spyUnlockTimer?: ReturnType<typeof setTimeout>;
@@ -143,6 +144,7 @@ export class ProductsComponent implements OnDestroy {
     this.destroyed = true;
     this.branchSub?.unsubscribe();
     this.routeSub?.unsubscribe();
+    this.querySub?.unsubscribe();
     this.langSub?.unsubscribe();
     if (this.searchTimer) clearTimeout(this.searchTimer);
     if (this.spyUnlockTimer) clearTimeout(this.spyUnlockTimer);
@@ -181,6 +183,16 @@ export class ProductsComponent implements OnDestroy {
   }
 
   private bindBranchAndRoute(): void {
+    // Deep link: /products?q=name or ?q=name1|name2 pre-fills the search box.
+    this.querySub?.unsubscribe();
+    this.querySub = this.route.queryParamMap.subscribe((params) => {
+      const q = params.get('q');
+      if (q !== null && q !== this.searchQuery) {
+        this.searchQuery = q;
+        this.applyFilters();
+      }
+    });
+
     this.routeSub = this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
       this.routeCategoryId = id ? Number(id) : null;
@@ -282,6 +294,8 @@ export class ProductsComponent implements OnDestroy {
 
   private applyFilters(): void {
     const q = this.searchQuery.trim().toLowerCase();
+    // `a|b` matches any of the terms (used by deep links such as the Christmas hero CTA).
+    const terms = q.split('|').map((t) => t.trim()).filter(Boolean);
     const source =
       this.activeTab === 'all'
         ? this.newGroup && !q
@@ -299,7 +313,7 @@ export class ProductsComponent implements OnDestroy {
           : g.products.filter((p) => {
               const name = String(p.name || '').toLowerCase();
               const nameAr = String(p.name_ar || '').toLowerCase();
-              return name.includes(q) || nameAr.includes(q);
+              return terms.some((t) => name.includes(t) || nameAr.includes(t));
             }),
       }))
       .filter((g) => g.products.length > 0);

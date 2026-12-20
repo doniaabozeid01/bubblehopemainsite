@@ -1,0 +1,554 @@
+$pine: #0e4a40;
+$pine-deep: #06231f;
+$crimson: #c81e2b;
+$crimson-light: #e23a46;
+$gold: #fde68a;
+$bloom-london: #b91c1c;
+$bloom-cookie: #d97706;
+$bloom-pumpkin: #ea580c;
+
+:host {
+  display: block;
+}
+
+.xh {
+  --card-w: 270px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 600px;
+  padding: 3rem 1.25rem 5.5rem;
+  color: #fff;
+  font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 62% 95% at 27% 48%, $pine 0%, rgba($pine, 0) 70%),
+    radial-gradient(ellipse 90% 120% at 50% 40%, rgba($pine, 0.55) 0%, rgba($pine-deep, 0) 75%),
+    $pine-deep;
+  // The curved bottom edge is the carousel's cream "scoop", shared by every hero slide
+
+  @media (min-width: 640px) {
+    --card-w: 300px;
+  }
+
+  // Desktop: leave clear space under the deck so the cream scoop never clips the cards
+  @media (min-width: 900px) {
+    padding-bottom: 9.5rem;
+  }
+}
+
+.xh__inner {
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 540px) minmax(0, 480px);
+  justify-content: center;
+  align-items: center;
+  column-gap: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+// ---------------------------------------------------------------- copy
+.xh__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.xh__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.xh__spark {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $gold;
+  box-shadow: 0 0 8px 2px rgba($gold, 0.65);
+
+  // Tiny four-point sparkle cross
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 50% -4px auto;
+    height: 1px;
+    background: rgba($gold, 0.9);
+    transform: translateY(-50%);
+  }
+
+  &::after {
+    inset: -4px auto -4px 50%;
+    width: 1px;
+    height: auto;
+    transform: translateX(-50%);
+  }
+}
+
+.xh__title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem) !important; // styles.scss forces h1 to 35px on mobile
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35);
+}
+
+.xh__title-line {
+  display: block;
+
+  &--accent {
+    color: $gold;
+  }
+}
+
+// ---------------------------------------------------------------- active drink
+.xh__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 7.2rem;
+  max-width: 460px;
+
+  > p {
+    margin: 0;
+  }
+}
+
+.xh__drink-name {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.xh__drink-latin {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba($gold, 0.9);
+}
+
+.xh__drink-desc {
+  margin-top: 0.35rem !important;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+// ---------------------------------------------------------------- CTAs
+.xh__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.xh__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  font-size: 1rem !important; // beats the global mobile `a` rule
+  font-weight: 800;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+  &:focus-visible {
+    outline: 2px solid $gold;
+    outline-offset: 3px;
+  }
+
+  &--primary {
+    color: #fff;
+    background: linear-gradient(135deg, $crimson, $crimson-light);
+    box-shadow: 0 0 0 1.5px rgba($gold, 0.85), 0 12px 28px -10px rgba($crimson, 0.95);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 1.5px $gold, 0 16px 32px -10px $crimson;
+    }
+  }
+
+  &--ghost {
+    color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- switcher
+.xh__switcher {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 500px;
+  margin-top: 0.35rem;
+}
+
+.xh__pill {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.5rem;
+  overflow: hidden;
+  font: inherit;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.13);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $gold;
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba($gold, 0.7);
+  }
+}
+
+.xh__pill-thumb {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 45%;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.xh__pill-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+// Thin progress line for the 7s auto-cycle
+.xh__pill-bar {
+  position: absolute;
+  inset-inline: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: $gold;
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+
+  [dir='rtl'] & {
+    transform-origin: right center;
+  }
+
+  .is-cycling & {
+    animation: xh-progress var(--cycle, 7s) linear forwards;
+  }
+}
+
+@keyframes xh-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+// ---------------------------------------------------------------- deck
+.xh__stage {
+  position: relative;
+  min-width: 0;
+}
+
+// Warm light behind the deck; one layer per drink, cross-faded
+.xh__bloom {
+  position: absolute;
+  inset: -28% -70%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.xh__bloom-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  mix-blend-mode: screen; // glows over the green instead of muddying it
+  background: radial-gradient(ellipse farthest-side, var(--c) 0%, rgba(0, 0, 0, 0) 100%);
+
+  &.is-on {
+    opacity: 0.95;
+  }
+
+  &--london {
+    --c: #{$bloom-london};
+  }
+  &--cookie {
+    --c: #{$bloom-cookie};
+  }
+  &--pumpkin {
+    --c: #{$bloom-pumpkin};
+  }
+}
+
+.xh__deck {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: calc(var(--card-w) * 16 / 9);
+}
+
+.xh__card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-w);
+  aspect-ratio: 9 / 16;
+  margin-left: calc(var(--card-w) / -2);
+  border-radius: 28px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+
+  &:not(.is-front) {
+    cursor: pointer;
+
+    &:hover .xh__card-media {
+      filter: brightness(1.12);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $gold;
+    outline-offset: 4px;
+  }
+}
+
+.xh__card-float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.xh__card-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: $pine-deep;
+  transition: filter 0.3s ease;
+
+  // Inner rim highlight
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+  }
+}
+
+.xh__img,
+.xh__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; // fills edge to edge
+  object-position: center;
+  user-select: none;
+}
+
+// Still posters: zoom in slightly so the cup is the hero
+.xh__img--zoom {
+  transform: scale(1.18);
+}
+
+.xh__tag {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #fff;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ff5a5f;
+    box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.25);
+  }
+}
+
+// ---------------------------------------------------------------- responsive
+@media (max-width: 899.98px) {
+  .xh {
+    min-height: 0;
+    align-items: flex-start;
+    padding: 2rem 1.1rem 4.25rem;
+  }
+
+  // One clean stack: eyebrow, headline, deck, switcher, drink, CTAs
+  .xh__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+  }
+
+  .xh__copy {
+    display: contents;
+  }
+
+  .xh__eyebrow {
+    order: 1;
+    align-self: flex-start;
+  }
+  .xh__title {
+    order: 2;
+  }
+  .xh__stage {
+    order: 3;
+    margin-block: 0.6rem 0.2rem;
+  }
+  .xh__switcher {
+    order: 4;
+    max-width: none;
+    // Breathing room below the video deck (the side cards hang lower than the front one)
+    margin-top: 1.75rem;
+  }
+  .xh__info {
+    order: 5;
+    min-height: 0;
+  }
+  .xh__actions {
+    order: 6;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .xh .xh__cta {
+    font-size: 0.72rem !important;
+    padding-inline: 0.4rem;
+  }
+}
+
+@media (max-width: 479.98px) {
+  // Both CTAs stay on one row; the primary one gets a bit more room
+  .xh__actions {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .xh__cta {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.75rem 0.6rem;
+    gap: 0.35rem;
+    font-size: 0.82rem !important;
+    white-space: nowrap;
+
+    &--primary {
+      flex: 1.35 1 0;
+    }
+  }
+
+  .xh__switcher {
+    gap: 0.35rem;
+  }
+
+  .xh__pill {
+    gap: 0.3rem;
+    padding: 0.28rem 0.4rem 0.28rem 0.28rem;
+  }
+
+  .xh__pill-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .xh__pill-name {
+    font-size: 0.7rem !important;
+    letter-spacing: 0;
+  }
+
+  .xh__drink-name {
+    font-size: 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xh__bloom-layer,
+  .xh__pill,
+  .xh__cta,
+  .xh__card-media {
+    transition: none;
+  }
+
+  .xh__pill-bar {
+    display: none;
+  }
+}

@@ -4,10 +4,10 @@
   #root
   role="dialog"
   aria-modal="true"
-  [attr.aria-label]="'home.rabahniPromo.headline' | translate"
+  [attr.aria-label]="variant === 'loya' ? (copy.modalHeadline | bi: lang) : ('home.rabahniPromo.headline' | translate)"
   (click)="dismiss()"
 >
-  <div class="rabahni-card" (click)="$event.stopPropagation()" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
+  <div class="rabahni-card" [class.rabahni-card--loya]="variant === 'loya'" (click)="$event.stopPropagation()" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
     <div class="rabahni-glow" aria-hidden="true"></div>
     <div class="rabahni-confetti" aria-hidden="true">
       <span *ngFor="let c of confetti" [class]="'c' + (c % 6)"></span>
@@ -43,7 +43,7 @@
       </button>
     </header>
 
-    <div class="rabahni-body">
+    <div class="rabahni-body" *ngIf="variant === 'rabahni'">
       <div class="rabahni-copy">
         <h2 class="rabahni-headline">{{ 'home.rabahniPromo.headline' | translate }}</h2>
         <p class="rabahni-sub">{{ 'home.rabahniPromo.sub' | translate }}</p>
@@ -93,6 +93,46 @@
               [class.is-on]="i === shotIndex"
               alt=""
             >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loya Morning Club variant -->
+    <div class="rabahni-body loya-body" *ngIf="variant === 'loya'">
+      <div class="rabahni-copy loya-copy">
+        <span class="loya-kicker">{{ copy.eyebrow | bi: lang }}</span>
+        <h2 class="rabahni-headline loya-headline">{{ copy.modalHeadline | bi: lang }}</h2>
+        <p class="rabahni-sub loya-sub">{{ copy.modalSub | bi: lang }}</p>
+
+        <ul class="loya-chips">
+          <li *ngFor="let b of loyaBranches"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ b.name | bi: lang }}</li>
+          <li class="loya-chips__warn"><i class="bi bi-shop" aria-hidden="true"></i>{{ loyaOffer.dineInOnly | bi: lang }}</li>
+        </ul>
+
+        <div class="rabahni-actions">
+          <button type="button" class="loya-cta" (click)="openMorningClub()">
+            {{ copy.explore | bi: lang }}
+            <i class="bi" [ngClass]="isRtl ? 'bi-arrow-left' : 'bi-arrow-right'" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <p class="rabahni-foot">{{ copy.modalFoot | bi: lang }}</p>
+      </div>
+
+      <div class="rabahni-stage loya-stage" aria-hidden="true">
+        <div class="loya-visual">
+          <img
+            class="loya-visual__img"
+            [src]="loyaConfig.mockupImagePath"
+            width="1600"
+            height="1066"
+            alt=""
+            decoding="async"
+          >
+          <div class="loya-visual__price">
+            <b>{{ loyaOffer.price }}</b>
+            <span>{{ copy.currency | bi: lang }}<small>/ {{ loyaOffer.validityDays }} {{ copy.days | bi: lang }}</small></span>
           </div>
         </div>
       </div>

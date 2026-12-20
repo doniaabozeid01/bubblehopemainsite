@@ -5,7 +5,15 @@
       <div class="ab__group" #group>
         <ng-container *ngFor="let key of items">
           <span class="ab__item" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
-            <span class="ab__text">{{ 'announce.' + key | translate }}</span>
+            <a *ngIf="key === 'xmas'" class="ab__xmas" routerLink="/products">
+              <span class="ab__text">{{ 'announce.xmas' | translate }}</span>
+              <i class="bi ab__xmas-arrow" [ngClass]="isRtl ? 'bi-arrow-left' : 'bi-arrow-right'" aria-hidden="true"></i>
+            </a>
+            <a *ngIf="key === 'loya'" class="ab__loya" routerLink="/morning-club">
+              <span class="ab__text">{{ loyaText | bi: lang }}</span>
+              <i class="bi ab__xmas-arrow" [ngClass]="isRtl ? 'bi-arrow-left' : 'bi-arrow-right'" aria-hidden="true"></i>
+            </a>
+            <span *ngIf="key !== 'xmas' && key !== 'loya'" class="ab__text">{{ 'announce.' + key | translate }}</span>
             <app-store-button *ngIf="key === 'app'" variant="light" size="sm"></app-store-button>
           </span>
           <span class="ab__dot" aria-hidden="true"></span>
@@ -15,7 +23,15 @@
       <div class="ab__group" aria-hidden="true" inert>
         <ng-container *ngFor="let key of items">
           <span class="ab__item" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
-            <span class="ab__text">{{ 'announce.' + key | translate }}</span>
+            <a *ngIf="key === 'xmas'" class="ab__xmas" routerLink="/products" tabindex="-1">
+              <span class="ab__text">{{ 'announce.xmas' | translate }}</span>
+              <i class="bi ab__xmas-arrow" [ngClass]="isRtl ? 'bi-arrow-left' : 'bi-arrow-right'" aria-hidden="true"></i>
+            </a>
+            <a *ngIf="key === 'loya'" class="ab__loya" routerLink="/morning-club" tabindex="-1">
+              <span class="ab__text">{{ loyaText | bi: lang }}</span>
+              <i class="bi ab__xmas-arrow" [ngClass]="isRtl ? 'bi-arrow-left' : 'bi-arrow-right'" aria-hidden="true"></i>
+            </a>
+            <span *ngIf="key !== 'xmas' && key !== 'loya'" class="ab__text">{{ 'announce.' + key | translate }}</span>
             <app-store-button *ngIf="key === 'app'" variant="light" size="sm"></app-store-button>
           </span>
           <span class="ab__dot" aria-hidden="true"></span>

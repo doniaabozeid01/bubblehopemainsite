@@ -6,6 +6,8 @@ import {
   OnDestroy,
   ViewChild
 } from '@angular/core';
+import { LOYA_MARQUEE, LOYA_MORNING_CLUB_CONFIG } from '../../data/loya-morning-club.data';
+
 const CLOSED_KEY = 'bh-announce-closed';
 /** Marquee speed in pixels per second. */
 const SPEED_PX_S = 55;
@@ -25,8 +27,15 @@ export class AnnouncementBarComponent implements AfterViewInit, OnDestroy {
   @ViewChild('group') groupRef?: ElementRef<HTMLElement>;
 
   closed = this.wasClosed();
-  /** Message keys under `announce.*`; `app` also shows the download button. */
-  readonly items = ['app', 'order', 'points', 'offers', 'app', 'order', 'points', 'offers'];
+  /** Message keys under `announce.*`; `app` also shows the download button, `xmas` is the festive link. */
+  readonly items = this.buildItems();
+  readonly loyaText = LOYA_MARQUEE;
+
+  /** `loya` is the Morning Club link; it is only included while the campaign is enabled. */
+  private buildItems(): string[] {
+    const once = ['xmas', ...(LOYA_MORNING_CLUB_CONFIG.enabled ? ['loya'] : []), 'app', 'order', 'points', 'offers'];
+    return [...once, ...once];
+  }
 
   private frame = 0;
   private resizeObs?: ResizeObserver;
@@ -35,6 +44,10 @@ export class AnnouncementBarComponent implements AfterViewInit, OnDestroy {
 
   get isRtl(): boolean {
     return document.documentElement.dir === 'rtl';
+  }
+
+  get lang(): string {
+    return this.isRtl ? 'ar' : 'en';
   }
 
   ngAfterViewInit(): void {

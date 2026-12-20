@@ -22,6 +22,7 @@ $scoop-h: clamp(2.5rem, 5vw, 3.5rem);
   min-height: min(86vh, 760px);
 }
 
+.xmas,
 .chill,
 .promo,
 .focus,
@@ -43,6 +44,29 @@ $scoop-h: clamp(2.5rem, 5vw, 3.5rem);
     visibility: visible;
     pointer-events: auto;
     z-index: 2;
+  }
+}
+
+/* ========== CHRISTMAS SPECIALS ========== */
+app-christmas-hero {
+  display: block;
+}
+
+/*
+ * While the Christmas slide is showing it sets the height of the carousel (it is taller than the
+ * other slides on phones); once another slide takes over, the stage returns to its usual height.
+ * The cream scoop at the bottom is shared with every other slide.
+ */
+.hero-banner.is-xmas {
+  min-height: 0;
+
+  .hero-banner__stage {
+    min-height: 0;
+  }
+
+  .xmas {
+    position: relative;
+    inset: auto;
   }
 }
 
@@ -1649,6 +1673,7 @@ $scoop-h: clamp(2.5rem, 5vw, 3.5rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .xmas,
   .chill,
   .promo,
   .focus,
@@ -1676,6 +1701,11 @@ $scoop-h: clamp(2.5rem, 5vw, 3.5rem);
   .hero-banner,
   .hero-banner__stage {
     min-height: min(78vh, 700px);
+  }
+
+  .hero-banner.is-xmas,
+  .hero-banner.is-xmas .hero-banner__stage {
+    min-height: 0;
   }
 
   .chill__copy {

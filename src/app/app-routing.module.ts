@@ -29,6 +29,7 @@ import { AdvertisementProductsComponent } from './Components/advertisement-produ
 import { KidsAreaComponent } from './Components/kids-area/kids-area.component';
 import { BubbleEventsComponent } from './Components/bubble-events/bubble-events.component';
 import { RecipeRenderComponent } from './Components/HomeSections/recipe-motion/recipe-render.component';
+import { MorningClubComponent } from './Components/morning-club/morning-club.component';
 
 
 
@@ -54,6 +55,7 @@ const routes: Routes = [
       { path: 'home', component: HomeComponent },
       { path: 'kids-area', component: KidsAreaComponent },
       { path: 'bubble-events', component: BubbleEventsComponent },
+      { path: 'morning-club', component: MorningClubComponent },
       { path: 'advertise', component: AdvertiseCarouselComponent },
       { path: 'main-categories', component: MainCategoriesComponent },
       { path: 'rawMaterial-categories', component: RawMaterialCategoriesComponent },
