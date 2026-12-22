@@ -40,6 +40,8 @@ const APP_STORE_URL = 'https://apps.apple.com/eg/app/%D8%B1%D8%A8%D8%AD%D9%86%D9
   styleUrls: ['./rabahni-promo-modal.component.scss']
 })
 export class RabahniPromoModalComponent implements AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('root') rootRef?: ElementRef<HTMLElement>;
 
   open = false;

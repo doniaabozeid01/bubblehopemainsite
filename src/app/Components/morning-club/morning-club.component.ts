@@ -47,6 +47,8 @@ const SECTION_IDS = ['offers', 'privileges', 'card', 'rules'];
   styleUrls: ['./morning-club.component.scss']
 })
 export class MorningClubComponent implements OnInit, AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('video') videoRef?: ElementRef<HTMLVideoElement>;
   @ViewChild('mcRoot') pageRef?: ElementRef<HTMLElement>;
 
@@ -111,22 +113,39 @@ export class MorningClubComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.observeReveals();
     this.observeVideo();
-    this.zone.runOutsideAngular(() => window.addEventListener('scroll', this.onScroll, { passive: true }));
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.onScroll, { passive: true });
+      window.addEventListener('resize', this.onSpyResize, { passive: true });
+      this.cacheSpyMetrics();
+      window.setTimeout(() => this.cacheSpyMetrics(), 400);
+    });
   }
 
   // ---------------------------------------------------------------- scroll-spy (mobile quick-nav)
 
   private spyFrame = 0;
+  private spyLine = 206;
+  private sectionTops: { id: string; top: number }[] = [];
+
+  private cacheSpyMetrics(): void {
+    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-header-height')) || 86;
+    this.spyLine = header + 120;
+    this.sectionTops = SECTION_IDS.map((id) => {
+      const el = document.getElementById(id);
+      return { id, top: el ? el.getBoundingClientRect().top + window.scrollY : Number.POSITIVE_INFINITY };
+    });
+  }
+
+  private onSpyResize = (): void => this.cacheSpyMetrics();
+
   private onScroll = (): void => {
     if (this.spyFrame) return;
     this.spyFrame = requestAnimationFrame(() => {
       this.spyFrame = 0;
-      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-header-height')) || 86;
-      const line = header + 120;
+      const y = window.scrollY + this.spyLine;
       let current = '';
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) current = id;
+      for (const section of this.sectionTops) {
+        if (section.top <= y) current = section.id;
       }
       // #week is not a chip of its own: while reading it, "privileges" stays highlighted
       if (current !== this.activeSection) this.zone.run(() => (this.activeSection = current));
@@ -137,6 +156,7 @@ export class MorningClubComponent implements OnInit, AfterViewInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('resize', this.onSpyResize);
     if (this.spyFrame) cancelAnimationFrame(this.spyFrame);
     this.observer?.disconnect();
     this.videoObserver?.disconnect();

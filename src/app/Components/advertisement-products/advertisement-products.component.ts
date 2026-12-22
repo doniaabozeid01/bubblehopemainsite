@@ -13,6 +13,8 @@ import { SeoService } from 'src/app/services/seo.service';
   styleUrls: ['./advertisement-products.component.scss']
 })
 export class AdvertisementProductsComponent implements OnDestroy {
+  trackByIndex = (index: number): number => index;
+
 
 
   constructor(private apiService: ApiService, private route: ActivatedRoute, private router: Router, private branchService: BranchService, private toastr: ToastrService, public languageService: LanguageService, private seoService: SeoService) { }

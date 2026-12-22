@@ -103,10 +103,10 @@ $orange-deep: #f06a00;
 
 @keyframes ab-scroll {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -159,10 +159,10 @@ $orange-deep: #f06a00;
 }
 // Magenta variant for the Loya chip (declared after the shared block so it wins)
 .ab__loya {
-  background: linear-gradient(135deg, #e11d6b, #ff5c8a);
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 4px 10px -4px rgba(90, 11, 47, 0.65);
+  background: linear-gradient(135deg, #ff9a3d, #ff7304);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 4px 10px -4px rgba(226, 79, 0, 0.55);
 
   &:hover {
-    box-shadow: 0 0 0 1.5px #fff, 0 6px 12px -4px rgba(90, 11, 47, 0.75);
+    box-shadow: 0 0 0 1.5px #fff, 0 6px 12px -4px rgba(226, 79, 0, 0.7);
   }
 }

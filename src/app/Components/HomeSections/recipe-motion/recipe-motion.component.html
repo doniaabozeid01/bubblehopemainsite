@@ -41,7 +41,7 @@
             <div class="recipe__fill" #progress></div>
           </div>
           <button
-            *ngFor="let m of markers; let i = index"
+            *ngFor="let m of markers; let i = index; trackBy: trackByIndex"
             type="button"
             class="recipe__marker"
             [style.inset-inline-start.%]="m"

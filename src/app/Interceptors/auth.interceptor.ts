@@ -3,6 +3,7 @@ import { HttpErrorResponse, HttpInterceptor, HttpRequest, HttpHandler, HttpEvent
 import { Observable, catchError, retry, throwError, timer } from 'rxjs';
 import { TokenService } from '../services/token.service';
 import { SessionService } from '../services/session.service';
+import { isLoyaRequest } from '../data/morning-club-pass.config';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
@@ -11,6 +12,10 @@ export class AuthInterceptor implements HttpInterceptor {
   private injector = inject(Injector);
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    // Loya has its own member token. Never attach the Bubble Hope JWT, and never end the
+    // Bubble Hope session because Loya answered 401.
+    if (isLoyaRequest(req.url)) return next.handle(req);
+
     // A token whose expiry has passed is useless: end the session now (the customer is asked
     // to log in again) and send this request as a guest instead of failing with a 401 later.
     if (this.tokenService.isExpired()) {

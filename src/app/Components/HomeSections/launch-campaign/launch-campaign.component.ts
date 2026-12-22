@@ -30,6 +30,8 @@ const DECK_DEPTH = 3;
   styleUrls: ['./launch-campaign.component.scss'],
 })
 export class LaunchCampaignComponent implements OnInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   /** Rendered as a slide inside the hero carousel instead of a standalone section. */
   @HostBinding('class.is-hero')
   @Input()

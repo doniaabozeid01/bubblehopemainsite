@@ -22,7 +22,7 @@
 
 <ul *ngIf="open" class="bh-select__panel" role="listbox" [id]="listId">
   <li
-    *ngFor="let option of options; let i = index"
+    *ngFor="let option of options; let i = index; trackBy: trackByIndex"
     class="bh-select__option"
     role="option"
     [id]="optionId(i)"

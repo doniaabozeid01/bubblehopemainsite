@@ -116,7 +116,7 @@
     <ol class="tracker" *ngIf="active && stepIndex(order.status) >= 0" aria-label="Order progress">
       <li
         class="tracker__step"
-        *ngFor="let step of steps; let i = index"
+        *ngFor="let step of steps; let i = index; trackBy: trackByIndex"
         [class.is-done]="i < stepIndex(order.status)"
         [class.is-current]="i === stepIndex(order.status)"
       >
@@ -127,8 +127,8 @@
 
     <!-- Items -->
     <div class="order-items" *ngIf="isOpen(order, active)">
-      <div class="order-item" *ngFor="let item of order.orderItems">
-        <img [src]="item.imageUrl" alt="product" class="item-img" />
+      <div class="order-item" *ngFor="let item of order.orderItems; trackBy: trackByIndex">
+        <img loading="lazy" decoding="async" [src]="item.imageUrl" alt="product" class="item-img" />
 
         <div class="item-info">
           <div class="item-name">

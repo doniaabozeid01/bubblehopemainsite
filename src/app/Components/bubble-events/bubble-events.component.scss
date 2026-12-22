@@ -227,10 +227,10 @@ $muted: #7c756b;
 
 @keyframes events-hero-bubble-fall {
   0% {
-    transform: translateY(-10vh) translateX(0);
+    transform: translate3d(0, -10vh, 0);
   }
   100% {
-    transform: translateY(110vh) translateX(var(--drift, 20px));
+    transform: translate3d(var(--drift, 20px), 110vh, 0);
   }
 }
 
@@ -1244,21 +1244,21 @@ $muted: #7c756b;
 
 @keyframes events-marquee-left {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @keyframes events-marquee-right {
   from {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 
   to {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 

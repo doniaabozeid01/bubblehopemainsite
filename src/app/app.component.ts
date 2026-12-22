@@ -7,6 +7,7 @@ import { ApiService } from './services/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { SessionService } from './services/session.service';
+import { ViewportMotionService } from './services/viewport-motion.service';
 
 @Component({
   selector: 'app-root',
@@ -87,11 +88,14 @@ import { SessionService } from './services/session.service';
 
 
 export class AppComponent implements OnInit {
+  trackByIndex = (index: number): number => index;
+
   title = 'mainbubblehope';
   isLoading$: Observable<boolean>;
   isSiteEnabled: boolean | null = null;
   showBranchModal: boolean = false;
   branches: any[] = [];
+  isPassShell = false;
 
   constructor(
     public translate: TranslateService,
@@ -100,7 +104,8 @@ export class AppComponent implements OnInit {
     private branchService: BranchService,
     private toastr: ToastrService,
     private router: Router,
-    private session: SessionService
+    private session: SessionService,
+    private viewportMotion: ViewportMotionService
    ) {
     translate.setDefaultLang('en');
     this.isLoading$ = loadingService.isLoading$;
@@ -116,6 +121,7 @@ export class AppComponent implements OnInit {
         this.backOrForward = e.navigationTrigger === 'popstate';
       } else if (e instanceof NavigationEnd) {
         const path = e.urlAfterRedirects.split('?')[0].split('#')[0];
+        this.isPassShell = path === '/morning-club/pass' || path.startsWith('/morning-club/pass/');
         const isNewPage = this.lastPath !== null && path !== this.lastPath;
         this.lastPath = path;
 
@@ -138,8 +144,11 @@ export class AppComponent implements OnInit {
   }
 
 ngOnInit() {
+  const path = this.router.url.split('?')[0].split('#')[0];
+  this.isPassShell = path === '/morning-club/pass' || path.startsWith('/morning-club/pass/');
   this.watchScroll();
   this.session.watch();
+  this.viewportMotion.start();
 
   this.api.getAllBranches().subscribe({
     next: (data) => {
@@ -154,6 +163,7 @@ ngOnInit() {
 
       // First visit: customer picks the nearest branch. Later visits keep that choice.
       if (isValid && this.branchService.hasChosenBranch()) return;
+      if (this.isPassShell) return;
 
       this.branchService.openModal();
     },

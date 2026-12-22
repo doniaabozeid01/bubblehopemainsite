@@ -89,11 +89,11 @@ $muted: #8a8178;
 
 @keyframes kids-bubble-fall {
   0% {
-    transform: translate(0, -12vh);
+    transform: translate3d(0, -12vh, 0);
   }
 
   100% {
-    transform: translate(var(--drift, 0px), 112vh);
+    transform: translate3d(var(--drift, 0px), 112vh, 0);
   }
 }
 

@@ -692,7 +692,7 @@ $scoop-h: clamp(2.5rem, 5vw, 3.5rem);
 
 @keyframes launch-marquee {
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 

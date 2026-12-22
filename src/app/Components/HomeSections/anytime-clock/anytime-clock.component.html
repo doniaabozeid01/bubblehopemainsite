@@ -65,13 +65,13 @@
         </span>
 
         <div class="clock__hero">
-          <img
+          <img loading="lazy" decoding="async"
             #heroA
             class="clock__hero-img is-front"
             [src]="heroASrc"
             alt=""
           />
-          <img
+          <img loading="lazy" decoding="async"
             #heroB
             class="clock__hero-img"
             [src]="heroBSrc"
@@ -85,7 +85,7 @@
         <div class="clock__seconds" #seconds aria-hidden="true">
           <div class="clock__hand clock__hand--second"></div>
           <div class="clock__orbit">
-            <img #orbitImg class="clock__orbit-img" [src]="orbitSrc" alt="" />
+            <img loading="lazy" decoding="async" #orbitImg class="clock__orbit-img" [src]="orbitSrc" alt="" />
           </div>
         </div>
 

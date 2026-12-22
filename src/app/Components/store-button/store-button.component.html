@@ -9,7 +9,7 @@
   [attr.aria-label]="('storeButton.download' | translate) + ' - ' + storeName"
   (click)="storeClick.emit($event)"
 >
-  <span class="sb__chip" aria-hidden="true"><img [src]="icon" alt="" /></span>
+  <span class="sb__chip" aria-hidden="true"><img loading="lazy" decoding="async" [src]="icon" alt="" /></span>
 
   <span class="sb__text">
     <span class="sb__label">{{ (size === 'sm' ? 'storeButton.short' : 'storeButton.download') | translate }}</span>

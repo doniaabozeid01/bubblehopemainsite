@@ -27,6 +27,8 @@ import {
   styleUrls: ['./loya-morning-club-section.component.scss']
 })
 export class LoyaMorningClubSectionComponent implements AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('root') rootRef?: ElementRef<HTMLElement>;
   @ViewChild('tilt') tiltRef?: ElementRef<HTMLElement>;
 
@@ -42,6 +44,7 @@ export class LoyaMorningClubSectionComponent implements AfterViewInit, OnDestroy
 
   private observer?: IntersectionObserver;
   private frame = 0;
+  private tiltRect: DOMRect | null = null;
 
   constructor(public languageService: LanguageService, private zone: NgZone) {}
 
@@ -77,7 +80,7 @@ export class LoyaMorningClubSectionComponent implements AfterViewInit, OnDestroy
     if (ev.pointerType === 'touch') return;
     const el = this.tiltRef?.nativeElement;
     if (!el || this.frame) return;
-    const rect = el.getBoundingClientRect();
+    const rect = this.tiltRect ?? (this.tiltRect = el.getBoundingClientRect());
     const x = (ev.clientX - rect.left) / rect.width - 0.5;
     const y = (ev.clientY - rect.top) / rect.height - 0.5;
     this.frame = requestAnimationFrame(() => {
@@ -90,6 +93,7 @@ export class LoyaMorningClubSectionComponent implements AfterViewInit, OnDestroy
   resetTilt(): void {
     const el = this.tiltRef?.nativeElement;
     if (!el) return;
+    this.tiltRect = null;
     el.style.setProperty('--ry', '0deg');
     el.style.setProperty('--rx', '0deg');
   }

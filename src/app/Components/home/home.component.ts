@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component } from '@angular/core';
 import { SeoService } from 'src/app/services/seo.service';
 
 @Component({
@@ -22,10 +22,4 @@ export class HomeComponent {
     scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-
-    @HostListener('window:scroll', [])
-    onWindowScroll() {
-      const scrollPosition = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      this.showScrollButton = scrollPosition > 300;
-    }
 }

@@ -14,6 +14,8 @@ const ORBIT = (n: number) => `assets/brand/events/orbit-${n}.webp`;
   styleUrls: ['./bubble-events-section.component.scss'],
 })
 export class BubbleEventsSectionComponent {
+  trackByIndex = (index: number): number => index;
+
   readonly orbitFallback = ORBIT(1);
 
   readonly orbitImages: OrbitGalleryImage[] = Array.from({ length: 9 }, (_, i) => ({

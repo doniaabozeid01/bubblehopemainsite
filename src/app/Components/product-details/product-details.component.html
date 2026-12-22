@@ -127,11 +127,11 @@
                   <button
                     type="button"
                     class="ice-size-card"
-                    *ngFor="let size of p.variants"
+                    *ngFor="let size of p.variants; trackBy: trackByIndex"
                     [class.ice-size-card--active]="selectedSize === size.id"
                     (click)="selectSize(size.id)"
                   >
-                    <img
+                    <img decoding="async"
                       class="ice-size-card__icon"
                       [src]="getSizeVariantImagePath(size)"
                       [alt]="variantName(size)"
@@ -150,11 +150,11 @@
                       type="button"
                       class="option-pill"
                       [class.option-pill--with-image]="hasVariantImage(size)"
-                      *ngFor="let size of p.variants"
+                      *ngFor="let size of p.variants; trackBy: trackByIndex"
                       [class.option-pill--active]="selectedSize === size.id"
                       (click)="selectSize(size.id)"
                     >
-                      <img
+                      <img decoding="async"
                         *ngIf="hasVariantImage(size)"
                         class="option-pill__image"
                         [src]="getSizeVariantImagePath(size)"
@@ -174,7 +174,7 @@
                 </p>
               </div>
 
-              <ng-container *ngFor="let group of p.groups">
+              <ng-container *ngFor="let group of p.groups; trackBy: trackByIndex">
                 <div
                   #groupBlock
                   class="extras-card"
@@ -199,7 +199,7 @@
                     <ng-container *ngIf="isFlavorGroup(group); else standardExtraOptions">
                       <div
                         class="extra-option extra-option--with-qty"
-                        *ngFor="let option of group.options"
+                        *ngFor="let option of group.options; trackBy: trackByIndex"
                         [class.extra-option--active]="getOptionQuantity(group.groupId, option.id) > 0"
                         role="button"
                         tabindex="0"
@@ -209,7 +209,7 @@
                       >
                         <div class="extra-option__main">
                           <div class="extra-option__image-wrap" *ngIf="hasOptionImage(option)">
-                            <img
+                            <img decoding="async"
                               class="extra-option__image"
                               [src]="getOptionImage(option)"
                               [alt]="optionName(option)"
@@ -254,13 +254,13 @@
                       <button
                         type="button"
                         class="extra-option"
-                        *ngFor="let option of group.options"
+                        *ngFor="let option of group.options; trackBy: trackByIndex"
                         [class.extra-option--active]="isSelected(group.groupId, option.id)"
                         (click)="toggleOption(group, option)"
                       >
                         <div class="extra-option__main">
                           <div class="extra-option__image-wrap" *ngIf="hasOptionImage(option)">
-                            <img
+                            <img decoding="async"
                               class="extra-option__image"
                               [src]="getOptionImage(option)"
                               [alt]="optionName(option)"
@@ -316,7 +316,7 @@
                       <button
                         type="button"
                         class="option-pill"
-                        *ngFor="let option of group.options"
+                        *ngFor="let option of group.options; trackBy: trackByIndex"
                         [class.option-pill--active]="isSelected(group.groupId, option.id)"
                         (click)="toggleOption(group, option)"
                       >

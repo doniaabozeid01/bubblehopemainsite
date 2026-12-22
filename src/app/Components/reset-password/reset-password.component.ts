@@ -47,6 +47,8 @@ function passwordPolicyValidator(policy: PasswordPolicy): ValidatorFn {
   styleUrls: ['./reset-password.component.scss']
 })
 export class ResetPasswordComponent {
+  trackByIndex = (index: number): number => index;
+
   resetForm!: FormGroup;
 
   token = '';

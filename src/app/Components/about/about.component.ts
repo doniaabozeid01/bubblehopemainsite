@@ -46,6 +46,8 @@ const reelPhoto = (path: string): HeroReel => ({
   styleUrls: ['./about.component.scss'],
 })
 export class AboutComponent implements OnInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   readonly heroReels: HeroReel[] = [
     reelVideo('drinks/mango-colada-reel'),
     reelPhoto('drinks/cafe-milk-tea'),

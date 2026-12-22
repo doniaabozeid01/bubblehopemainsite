@@ -7,19 +7,24 @@
 
       <div class="mc-hero__inner">
         <div class="mc-hero__copy">
-          <span class="mc-eyebrow"><span class="mc-eyebrow__dot" aria-hidden="true"></span>{{ copy.eyebrow | bi: lang }}</span>
+          <div class="mc-brand">
+            <img loading="eager" decoding="async" class="mc-brand__logo" src="assets/Group 73.png" alt="Bubble Hope" width="335" height="199" />
+            <span class="mc-eyebrow"><span class="mc-eyebrow__dot" aria-hidden="true"></span>{{ copy.eyebrow | bi: lang }}</span>
+          </div>
           <h1 id="mc-title" class="mc-hero__title">{{ offer.title | bi: lang }}</h1>
           <p class="mc-hero__tagline">{{ offer.tagline | bi: lang }}</p>
           <p class="mc-hero__lead">{{ page.heroLead | bi: lang }}</p>
 
           <ul class="mc-pills" [attr.aria-label]="copy.pilotLabel | bi: lang">
             <li class="mc-pill mc-pill--solid"><i class="bi bi-stars" aria-hidden="true"></i>{{ offer.pilot | bi: lang }}</li>
-            <li class="mc-pill" *ngFor="let b of branches">
+            <li class="mc-pill" *ngFor="let b of branches; trackBy: trackByIndex">
               <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ b.name | bi: lang }}
               <small>{{ b.detail | bi: lang }}</small>
             </li>
             <li class="mc-pill mc-pill--warn"><i class="bi bi-shop" aria-hidden="true"></i>{{ offer.dineInOnly | bi: lang }}</li>
           </ul>
+
+          <a class="mc-pass-cta" routerLink="/morning-club/pass">معاك كارت؟ ادخل لعضويتك</a>
 
           <nav class="mc-jump" aria-label="Morning Club sections">
             <button type="button" (click)="jump('offers')">{{ page.jumpOffers | bi: lang }}</button>
@@ -31,7 +36,7 @@
 
         <div class="mc-hero__stage">
           <div class="mc-hero__float">
-            <img
+            <img loading="eager"
               class="mc-hero__mockup"
               [src]="config.mockupImagePath"
               width="1600"
@@ -39,6 +44,7 @@
               [alt]="offer.title.en + ' — ' + offer.issuer.en"
               fetchpriority="high"
               decoding="async"
+              loading="eager"
             />
           </div>
           <div class="mc-badge">
@@ -53,7 +59,7 @@
     <!-- Mobile quick-nav: sticks under the header and follows the section being read -->
     <nav class="mc-sticky" aria-label="Morning Club sections">
       <button
-        *ngFor="let s of sections"
+        *ngFor="let s of sections; trackBy: trackByIndex"
         type="button"
         [class.is-active]="activeSection === s.id"
         [attr.aria-current]="activeSection === s.id ? 'true' : null"
@@ -108,7 +114,7 @@
         <!-- Morning / Study / Sip & Chill -->
         <ng-container *ngIf="activeTab !== 'family'">
           <ul class="mc-items">
-            <li class="mc-item" *ngFor="let it of activePillar.items">
+            <li class="mc-item" *ngFor="let it of activePillar.items; trackBy: trackByIndex">
               <div class="mc-item__body">
                 <strong>{{ it.name | bi: lang }}</strong>
                 <small *ngIf="it.includes">{{ it.includes | bi: lang }}</small>
@@ -120,7 +126,7 @@
           <ng-container *ngIf="activePillar.extraItems?.length">
             <h3 class="mc-subtitle" *ngIf="activePillar.extraTitle">{{ activePillar.extraTitle | bi: lang }}</h3>
             <ul class="mc-items">
-              <li class="mc-item mc-item--alt" *ngFor="let it of activePillar.extraItems">
+              <li class="mc-item mc-item--alt" *ngFor="let it of activePillar.extraItems; trackBy: trackByIndex">
                 <div class="mc-item__body">
                   <strong>{{ it.name | bi: lang }}</strong>
                   <small *ngIf="it.includes">{{ it.includes | bi: lang }}</small>
@@ -135,7 +141,7 @@
         <ng-container *ngIf="activeTab === 'family'">
           <div class="mc-branch-toggle" role="group" [attr.aria-label]="page.branchToggle | bi: lang">
             <button
-              *ngFor="let m of familyMenus"
+              *ngFor="let m of familyMenus; trackBy: trackByIndex"
               type="button"
               class="mc-branch-toggle__btn"
               [class.is-active]="familyBranch === m.branchId"
@@ -148,14 +154,14 @@
           </div>
 
           <ul class="mc-packages">
-            <li class="mc-package" *ngFor="let pkg of activeFamilyMenu.packages">
+            <li class="mc-package" *ngFor="let pkg of activeFamilyMenu.packages; trackBy: trackByIndex">
               <header class="mc-package__head">
                 <span class="mc-package__code">{{ pkg.code }}</span>
                 <h3>{{ pkg.name | bi: lang }}</h3>
                 <span class="mc-package__price"><b>{{ pkg.price }}</b> {{ copy.currency | bi: lang }}</span>
               </header>
               <ul class="mc-package__list">
-                <li *ngFor="let inc of pkg.includes"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{{ inc | bi: lang }}</li>
+                <li *ngFor="let inc of pkg.includes; trackBy: trackByIndex"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{{ inc | bi: lang }}</li>
               </ul>
             </li>
           </ul>
@@ -179,7 +185,7 @@
                 <table class="mc-table">
                   <caption class="mc-sr">{{ extras.title | bi: lang }}</caption>
                   <tbody>
-                    <tr *ngFor="let e of extras.items">
+                    <tr *ngFor="let e of extras.items; trackBy: trackByIndex">
                       <th scope="row">{{ e.name | bi: lang }}</th>
                       <td>{{ e.price }} {{ copy.currency | bi: lang }}</td>
                     </tr>
@@ -206,7 +212,7 @@
                 <table class="mc-table">
                   <caption class="mc-sr">{{ upgrades.title | bi: lang }}</caption>
                   <tbody>
-                    <tr *ngFor="let u of upgrades.items">
+                    <tr *ngFor="let u of upgrades.items; trackBy: trackByIndex">
                       <th scope="row">{{ u.name | bi: lang }}</th>
                       <td>
                         <ng-container *ngIf="u.price === null; else paid">{{ page.included | bi: lang }}</ng-container>
@@ -230,7 +236,7 @@
       </header>
 
       <ul class="mc-priv">
-        <li class="mc-priv__card" *ngFor="let p of privileges">
+        <li class="mc-priv__card" *ngFor="let p of privileges; trackBy: trackByIndex">
           <span class="mc-priv__icon"><i class="bi" [ngClass]="p.icon" aria-hidden="true"></i></span>
           <div class="mc-priv__body">
             <h3>{{ p.title | bi: lang }}</h3>
@@ -251,7 +257,7 @@
       <ol class="mc-week">
         <li
           class="mc-day"
-          *ngFor="let d of week; let i = index"
+          *ngFor="let d of week; let i = index; trackBy: trackByIndex"
           [class.is-today]="i === today"
           [class.is-highlight]="d.highlight"
         >
@@ -299,7 +305,7 @@
           </header>
 
           <ol class="mc-steps">
-            <li class="mc-step" *ngFor="let s of steps; let i = index">
+            <li class="mc-step" *ngFor="let s of steps; let i = index; trackBy: trackByIndex">
               <span class="mc-step__n" aria-hidden="true">{{ i + 1 }}</span>
               <p><span class="mc-sr">{{ page.nextStep | bi: lang }} {{ i + 1 }}: </span>{{ s | bi: lang }}</p>
             </li>
@@ -310,7 +316,7 @@
             <div>
               <strong>{{ page.activate | bi: lang }}</strong>
               <ul class="mc-activate__branches">
-                <li *ngFor="let b of branches"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ b.name | bi: lang }}</li>
+                <li *ngFor="let b of branches; trackBy: trackByIndex"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ b.name | bi: lang }}</li>
               </ul>
             </div>
           </div>
@@ -343,7 +349,7 @@
       </div>
 
       <ul class="mc-rules">
-        <ng-container *ngFor="let r of rules">
+        <ng-container *ngFor="let r of rules; trackBy: trackByIndex">
           <li *ngIf="!r.critical">
             <span class="mc-rules__icon"><i class="bi" [ngClass]="r.icon" aria-hidden="true"></i></span>
             <p>{{ r.text | bi: lang }}</p>
@@ -364,5 +370,6 @@
         </a>
       </div>
     </section>
+    <a class="mc-pass-bar" routerLink="/morning-club/pass">معاك كارت؟ ادخل لعضويتك</a>
   </main>
 </ng-container>

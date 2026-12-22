@@ -52,7 +52,7 @@
         </p>
 
         <div *ngIf="!live" class="launch__countdown" role="timer" aria-live="off">
-          <ng-container *ngFor="let part of countdown; let last = last">
+          <ng-container *ngFor="let part of countdown; let last = last; trackBy: trackByIndex">
             <div class="launch__unit">
               <span class="launch__num">{{ part.value }}</span>
               <span class="launch__label">{{ 'launchCampaign.' + part.key | translate }}</span>
@@ -118,7 +118,7 @@
             [attr.aria-label]="'launchCampaign.next' | translate"
           >
             <img
-              *ngFor="let src of photos; let i = index"
+              *ngFor="let src of photos; let i = index; trackBy: trackByIndex"
               class="launch__card"
               [ngClass]="deckClass(i)"
               [src]="src"
@@ -134,15 +134,15 @@
     <div *ngIf="!inHero" class="launch__ribbons" aria-hidden="true">
       <div class="launch__ribbon launch__ribbon--back">
         <div class="launch__track" dir="ltr">
-          <ng-container *ngFor="let _ of [0, 1]">
-            <span *ngFor="let item of 'launchCampaign.ribbon' | translate">{{ item }}<i>✦</i></span>
+          <ng-container *ngFor="let _ of [0, 1]; trackBy: trackByIndex">
+            <span *ngFor="let item of 'launchCampaign.ribbon' | translate; trackBy: trackByIndex">{{ item }}<i>✦</i></span>
           </ng-container>
         </div>
       </div>
       <div class="launch__ribbon">
         <div class="launch__track" dir="ltr">
-          <ng-container *ngFor="let _ of [0, 1]">
-            <span *ngFor="let item of 'launchCampaign.ribbon' | translate">{{ item }}<i>✦</i></span>
+          <ng-container *ngFor="let _ of [0, 1]; trackBy: trackByIndex">
+            <span *ngFor="let item of 'launchCampaign.ribbon' | translate; trackBy: trackByIndex">{{ item }}<i>✦</i></span>
           </ng-container>
         </div>
       </div>

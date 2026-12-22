@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, ViewChild } from '@angular/core';
 
 const STORAGE_KEY = 'bh-snow';
 
@@ -28,6 +28,7 @@ type Flake = {
   selector: 'app-snowfall',
   templateUrl: './snowfall.component.html',
   styleUrls: ['./snowfall.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SnowfallComponent implements AfterViewInit, OnDestroy {
   @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -62,7 +63,9 @@ export class SnowfallComponent implements AfterViewInit, OnDestroy {
       this.buildSprites();
       this.resize();
       window.addEventListener('resize', this.onResize, { passive: true });
-      window.addEventListener('mousemove', this.onMouse, { passive: true });
+      if (!window.matchMedia('(pointer: coarse)').matches) {
+        window.addEventListener('mousemove', this.onMouse, { passive: true });
+      }
       document.addEventListener('visibilitychange', this.onVisibility);
       if (this.enabled) this.start();
     });
@@ -172,7 +175,7 @@ export class SnowfallComponent implements AfterViewInit, OnDestroy {
   }
 
   private frame = (now: number): void => {
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    const dt = Math.min(0.033, (now - this.last) / 1000);
     this.last = now;
     this.time += dt;
     this.wind += (this.windTarget - this.wind) * Math.min(1, dt * 1.5);

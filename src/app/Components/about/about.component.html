@@ -26,7 +26,7 @@
       >
         <div class="about-deck" aria-hidden="true">
           <div
-            *ngFor="let reel of heroReels; let i = index"
+            *ngFor="let reel of heroReels; let i = index; trackBy: trackByIndex"
             class="about-deck__card"
             [class.is-active]="i === heroIndex"
             [class.is-hidden]="abs(reelOffset(i)) > 2"
@@ -56,7 +56,7 @@
 
         <div class="about-deck__dots" role="tablist">
           <button
-            *ngFor="let reel of heroReels; let i = index"
+            *ngFor="let reel of heroReels; let i = index; trackBy: trackByIndex"
             type="button"
             class="about-deck__dot"
             [class.is-on]="i === heroIndex"
@@ -79,7 +79,7 @@
         <span class="story-bento__pearl story-bento__pearl--b" aria-hidden="true"></span>
         <span class="story-bento__pearl story-bento__pearl--c" aria-hidden="true"></span>
         <img
-          *ngFor="let src of storyCups; let i = index"
+          *ngFor="let src of storyCups; let i = index; trackBy: trackByIndex"
           class="story-bento__cup"
           [class.story-bento__cup--center]="i === 1"
           [class.story-bento__cup--start]="i === 0"
@@ -104,7 +104,7 @@
         <strong class="story-bento__num">{{ storyBranches.length }}</strong>
         <span class="story-bento__caption">{{ 'aboutus.bento.branches' | translate }}</span>
         <span class="story-bento__branches">
-          <span *ngFor="let b of storyBranches">
+          <span *ngFor="let b of storyBranches; trackBy: trackByIndex">
             <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ storyLabel(b) }}
           </span>
         </span>
@@ -116,7 +116,7 @@
         </span>
         <span class="story-bento__marquee-window" aria-hidden="true">
           <span class="story-bento__marquee-track" dir="ltr">
-            <span class="story-bento__chip" *ngFor="let c of marqueeCategories">{{ storyLabel(c) }}</span>
+            <span class="story-bento__chip" *ngFor="let c of marqueeCategories; trackBy: trackByIndex">{{ storyLabel(c) }}</span>
           </span>
         </span>
       </a>
@@ -195,7 +195,7 @@
     </div>
 
     <ul class="about-pillars__list">
-      <li class="about-pillar" *ngFor="let key of valueKeys">
+      <li class="about-pillar" *ngFor="let key of valueKeys; trackBy: trackByIndex">
         <span class="about-pillar__mark" aria-hidden="true">
           <i [class]="valueIcons[key]"></i>
         </span>

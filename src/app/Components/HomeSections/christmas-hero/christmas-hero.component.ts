@@ -103,6 +103,8 @@ const GENERIC_KEYWORDS = ['christmas', 'كريسماس'];
   styleUrls: ['./christmas-hero.component.scss'],
 })
 export class ChristmasHeroComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   /** False while another hero slide is on screen: the video and the drink rotation pause. */
   @Input() slideActive = true;
 
@@ -167,6 +169,8 @@ export class ChristmasHeroComponent implements OnInit, AfterViewInit, OnChanges,
           ([entry]) => {
             this.visible = !!entry?.isIntersecting;
             this.syncVideo();
+            if (this.visible && this.slideActive && !document.hidden) this.startFloat();
+            else this.floatTween?.pause();
           },
           { threshold: 0.15 }
         );
@@ -257,7 +261,11 @@ export class ChristmasHeroComponent implements OnInit, AfterViewInit, OnChanges,
   }
 
   private onResize = (): void => this.layoutDeck(false);
-  private onVisibility = (): void => this.syncVideo();
+  private onVisibility = (): void => {
+    this.syncVideo();
+    if (document.hidden || !this.visible || !this.slideActive) this.floatTween?.pause();
+    else this.floatTween?.resume();
+  };
 
   private startCycle(): void {
     if (!this.autoCycle || this.reducedMotion || this.cycleTimer) return;

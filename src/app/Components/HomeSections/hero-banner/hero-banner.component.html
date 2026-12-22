@@ -35,13 +35,15 @@
       <div class="chill__stage">
         <div class="chill__v" aria-hidden="true">
           <img
-            *ngFor="let drink of chillDrinks"
+            *ngFor="let drink of chillDrinks; trackBy: trackByIndex"
             class="chill__cup"
             [ngClass]="'chill__cup--' + drink.slot"
             [src]="drink.src"
             [alt]="drink.alt"
             draggable="false"
             loading="eager"
+            decoding="async"
+            fetchpriority="high"
           />
         </div>
       </div>
@@ -90,18 +92,18 @@
 
       <div class="focus__stage" aria-label="Product focus slider">
         <!-- giant flavour word behind the cups (re-created per flavour so it animates in) -->
-        <p class="focus__word" aria-hidden="true" *ngFor="let w of [focusWord]" [style.--len]="w.length">{{ w }}</p>
+        <p class="focus__word" aria-hidden="true" *ngFor="let w of [focusWord]; trackBy: trackByIndex" [style.--len]="w.length">{{ w }}</p>
         <span class="focus__glow" aria-hidden="true"></span>
         <div class="focus__bits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <button
           type="button"
           class="focus__cup"
-          *ngFor="let p of focusProducts; let i = index"
+          *ngFor="let p of focusProducts; let i = index; trackBy: trackByIndex"
           [class.is-center]="focusIndex === i"
           [attr.aria-label]="focusLabel(p)"
           (click)="setFocus(i)"
         >
-          <img [src]="p.src" [alt]="focusLabel(p)" draggable="false" loading="lazy" />
+          <img [src]="p.src" [alt]="focusLabel(p)" draggable="false" loading="lazy" decoding="async" />
         </button>
         <div class="focus__meta">
           <p class="focus__active-name" *ngIf="focusProducts[focusIndex] as active">
@@ -112,7 +114,7 @@
               type="button"
               class="focus__dot"
               role="tab"
-              *ngFor="let p of focusProducts; let i = index"
+              *ngFor="let p of focusProducts; let i = index; trackBy: trackByIndex"
               [class.is-active]="focusIndex === i"
               [style.--dot]="themeFor(p).a"
               [attr.aria-selected]="focusIndex === i"
@@ -133,12 +135,12 @@
     >
       <div class="app__ticker" aria-hidden="true">
         <div class="app__ticker-track">
-          <div class="app__ticker-group" *ngFor="let _ of [1, 2]">
-            <span class="app__ticker-chunk" *ngFor="let __ of [1, 2, 3, 4, 5, 6, 7, 8]">
+          <div class="app__ticker-group" *ngFor="let _ of [1, 2]; trackBy: trackByIndex">
+            <span class="app__ticker-chunk" *ngFor="let __ of [1, 2, 3, 4, 5, 6, 7, 8]; trackBy: trackByIndex">
               <strong>{{ appCopy.ticker }}</strong>
               <span class="app__ticker-dot"></span>
               <span class="app__ticker-badge">
-                <img [src]="appLogo" alt="" />
+                <img loading="eager" decoding="async" [src]="appLogo" alt="" />
                 <i></i>
               </span>
               <span class="app__ticker-dot"></span>
@@ -173,11 +175,11 @@
           <span class="app__orb app__orb--cream" aria-hidden="true"></span>
 
           <div class="app__phone">
-            <img [src]="appPhoneImage" alt="Bubble Hope app" draggable="false" loading="lazy" />
+            <img [src]="appPhoneImage" alt="Bubble Hope app" draggable="false" loading="lazy" decoding="async" />
           </div>
 
           <div class="app__badge" aria-hidden="true">
-            <img [src]="appLogo" alt="" />
+            <img loading="eager" decoding="async" [src]="appLogo" alt="" />
             <span class="app__badge-tap"></span>
           </div>
         </div>
@@ -238,6 +240,7 @@
               [attr.data-index]="offerDrinkIndex"
               draggable="false"
               loading="lazy"
+              decoding="async"
             />
           </button>
           <span class="offer__doodle offer__doodle--rays" aria-hidden="true"></span>
@@ -265,7 +268,7 @@
       [routerLink]="ad.href"
       [attr.aria-label]="ad.imageAlt"
     >
-      <img [src]="ad.image" [alt]="ad.imageAlt" draggable="false" loading="lazy" />
+      <img [src]="ad.image" [alt]="ad.imageAlt" draggable="false" loading="lazy" decoding="async" />
     </a>
   </div>
 

@@ -44,6 +44,8 @@ function belongingTo(list: any[], parentKey: string, parentId: number): any[] {
   styleUrls: ['./profile.component.scss'],
 })
 export class ProfileComponent implements OnInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   userId = '';
   user!: UserDetails;
   loading = true;

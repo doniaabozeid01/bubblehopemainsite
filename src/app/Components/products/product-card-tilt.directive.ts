@@ -17,8 +17,12 @@ export class ProductCardTiltDirective implements OnInit, OnDestroy {
   private card!: HTMLElement;
   private raf = 0;
   private enabled = false;
+  private rect: DOMRect | null = null;
   private onMove = (e: MouseEvent) => this.queue(e);
   private onLeave = () => this.reset();
+  private onEnter = () => {
+    this.rect = this.card.getBoundingClientRect();
+  };
 
   constructor(private host: ElementRef<HTMLElement>, private zone: NgZone) {}
 
@@ -31,6 +35,7 @@ export class ProductCardTiltDirective implements OnInit, OnDestroy {
 
     this.enabled = true;
     this.zone.runOutsideAngular(() => {
+      this.card.addEventListener('mouseenter', this.onEnter, { passive: true });
       this.card.addEventListener('mousemove', this.onMove, { passive: true });
       this.card.addEventListener('mouseleave', this.onLeave);
     });
@@ -38,6 +43,7 @@ export class ProductCardTiltDirective implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (!this.enabled) return;
+    this.card.removeEventListener('mouseenter', this.onEnter);
     this.card.removeEventListener('mousemove', this.onMove);
     this.card.removeEventListener('mouseleave', this.onLeave);
     if (this.raf) cancelAnimationFrame(this.raf);
@@ -49,7 +55,7 @@ export class ProductCardTiltDirective implements OnInit, OnDestroy {
   }
 
   private apply(e: MouseEvent): void {
-    const rect = this.card.getBoundingClientRect();
+    const rect = this.rect ?? this.card.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
     const x = (e.clientX - rect.left) / rect.width - 0.5;

@@ -76,7 +76,7 @@
             <div class="address-list" *ngIf="addresses.length; else noAddresses">
               <label
                 class="address-option"
-                *ngFor="let address of addresses"
+                *ngFor="let address of addresses; trackBy: trackByIndex"
                 [class.address-option--active]="orderForm.value.addressId === address.id"
               >
                 <input type="radio" formControlName="addressId" [value]="address.id" />
@@ -139,7 +139,7 @@
                 type="button"
                 class="pay-option"
                 role="radio"
-                *ngFor="let method of paymentMethods"
+                *ngFor="let method of paymentMethods; trackBy: trackByIndex"
                 [class.pay-option--active]="isPaymentSelected(method.id)"
                 [attr.aria-checked]="isPaymentSelected(method.id)"
                 (click)="selectPaymentMethod(method.id)"
@@ -184,7 +184,7 @@
           <h2 class="co-block__title">{{ 'delivery.orderSummary' | translate }}</h2>
 
           <div class="summary-items" *ngIf="cartItems.length; else emptyCart">
-            <article class="summary-item" *ngFor="let item of cartItems">
+            <article class="summary-item" *ngFor="let item of cartItems; trackBy: trackByIndex">
               <div class="summary-item__info">
                 <p class="summary-item__name">
                   {{ (languageService.languageChanged$ | async) === 'ar' ? item.name_ar : item.name }}

@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   NgZone,
@@ -20,9 +21,12 @@ const SPEED_PX_S = 55;
 @Component({
   selector: 'app-announcement-bar',
   templateUrl: './announcement-bar.component.html',
-  styleUrls: ['./announcement-bar.component.scss']
+  styleUrls: ['./announcement-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnnouncementBarComponent implements AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('bar') barRef?: ElementRef<HTMLElement>;
   @ViewChild('group') groupRef?: ElementRef<HTMLElement>;
 
@@ -38,6 +42,7 @@ export class AnnouncementBarComponent implements AfterViewInit, OnDestroy {
   }
 
   private frame = 0;
+  private barHeight = 0;
   private resizeObs?: ResizeObserver;
 
   constructor(private zone: NgZone) {}
@@ -56,10 +61,12 @@ export class AnnouncementBarComponent implements AfterViewInit, OnDestroy {
     this.zone.runOutsideAngular(() => {
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.onResize, { passive: true });
+      document.addEventListener('visibilitychange', this.onVisibility);
       if (typeof ResizeObserver !== 'undefined' && this.groupRef) {
         this.resizeObs = new ResizeObserver(() => this.updateSpeed());
         this.resizeObs.observe(this.groupRef.nativeElement);
       }
+      this.cacheHeight();
       this.update();
       this.updateSpeed();
     });
@@ -81,8 +88,12 @@ export class AnnouncementBarComponent implements AfterViewInit, OnDestroy {
 
   private onScroll = (): void => this.schedule();
   private onResize = (): void => {
+    this.cacheHeight();
     this.schedule();
     this.updateSpeed();
+  };
+  private onVisibility = (): void => {
+    if (!document.hidden) this.schedule();
   };
 
   private schedule(): void {
@@ -94,10 +105,12 @@ export class AnnouncementBarComponent implements AfterViewInit, OnDestroy {
   }
 
   /** The navbar starts below the strip and rides up with the page until it reaches the top. */
+  private cacheHeight(): void {
+    this.barHeight = this.barRef?.nativeElement.offsetHeight ?? 0;
+  }
+
   private update(): void {
-    const bar = this.barRef?.nativeElement;
-    if (!bar) return;
-    const height = bar.offsetHeight;
+    const height = this.barHeight;
     this.setOffset(Math.max(0, Math.min(height, height - window.scrollY)));
   }
 
@@ -116,6 +129,7 @@ export class AnnouncementBarComponent implements AfterViewInit, OnDestroy {
   private teardown(): void {
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibility);
     this.resizeObs?.disconnect();
     this.resizeObs = undefined;
     if (this.frame) cancelAnimationFrame(this.frame);

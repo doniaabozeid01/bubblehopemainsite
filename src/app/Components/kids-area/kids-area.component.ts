@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -51,6 +51,8 @@ const KIDS_IMG = (name: string) => `assets/brand/kids/${name}.webp`;
   styleUrls: ['./kids-area.component.scss'],
 })
 export class KidsAreaComponent implements OnInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   private static readonly SCROLL_CLASS = 'kids-area-scroll';
 
   loading = false;
@@ -146,11 +148,16 @@ export class KidsAreaComponent implements OnInit, OnDestroy {
     private translate: TranslateService,
     private router: Router,
     private branchService: BranchService,
-    private seoService: SeoService
+    private seoService: SeoService,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     document.documentElement.classList.add(KidsAreaComponent.SCROLL_CLASS);
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+    });
     this.updateSeo();
     this.langSub = this.translate.onLangChange.subscribe(() => this.updateSeo());
 
@@ -173,6 +180,7 @@ export class KidsAreaComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     document.documentElement.classList.remove(KidsAreaComponent.SCROLL_CLASS);
+    window.removeEventListener('scroll', this.onWindowScroll);
     this.branchSub?.unsubscribe();
     this.langSub?.unsubscribe();
   }
@@ -551,13 +559,16 @@ export class KidsAreaComponent implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
-    const scrollPosition =
-      window.pageYOffset ||
-      document.documentElement.scrollTop ||
-      document.body.scrollTop ||
-      0;
-    this.showScrollButton = scrollPosition > 300;
-  }
+  private onWindowScroll = (): void => {
+    const next =
+      (window.pageYOffset ||
+        document.documentElement.scrollTop ||
+        document.body.scrollTop ||
+        0) > 300;
+    if (next === this.showScrollButton) return;
+    this.zone.run(() => {
+      this.showScrollButton = next;
+      this.cdr.markForCheck();
+    });
+  };
 }

@@ -178,7 +178,6 @@ $scoop-h: clamp(2rem, 4vw, 2.75rem);
   box-shadow:
     0 0 0 1px rgba($ink, 0.05),
     0 30px 80px rgba($ink, 0.08);
-  will-change: transform;
 }
 
 .clock__ring {
@@ -233,7 +232,6 @@ $scoop-h: clamp(2rem, 4vw, 2.75rem);
   letter-spacing: -0.04em;
   color: rgba($ink, 0.72);
   transition: color 0.25s ease;
-  will-change: transform;
 
   &.is-hot {
     color: $orange;

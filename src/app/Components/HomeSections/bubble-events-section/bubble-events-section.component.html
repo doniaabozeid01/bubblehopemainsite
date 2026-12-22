@@ -4,7 +4,7 @@
 >
   <div class="events-spot__ambient" aria-hidden="true">
     <span
-      *ngFor="let b of accentBubbles; let i = index"
+      *ngFor="let b of accentBubbles; let i = index; trackBy: trackByIndex"
       class="events-spot__bubble"
       [class.events-spot__bubble--orange]="b.tone === 'orange'"
       [class.events-spot__bubble--blue]="b.tone === 'blue'"
@@ -46,7 +46,7 @@
       >
         <div class="events-orbit__ring">
           <figure
-            *ngFor="let img of orbitImages; let i = index"
+            *ngFor="let img of orbitImages; let i = index; trackBy: trackByIndex"
             class="events-orbit__card"
             [style.--i]="i"
           >

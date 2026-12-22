@@ -15,7 +15,7 @@
         <app-preloader [show]="!!(isLoading$ | async)"></app-preloader>
         <router-outlet></router-outlet>
         <!-- Site-wide Christmas snow: one fixed layer (z-index 45), clicks pass straight through -->
-        <app-snowfall></app-snowfall>
+        <app-snowfall *ngIf="!isPassShell"></app-snowfall>
     <!-- </ng-container> -->
 
 <!-- </ng-container> -->
@@ -23,7 +23,7 @@
 <!-- Branch selector modal -->
 <div
   class="branch-selector-overlay"
-  *ngIf="showBranchModal"
+  *ngIf="showBranchModal && !isPassShell"
   (click)="closeBranchModal()"
 >
   <div
@@ -32,7 +32,7 @@
     (click)="$event.stopPropagation()"
   >
     <div class="logo-section">
-      <img src="assets/Group 73.png" alt="Bubble Hope" />
+      <img loading="eager" decoding="async" src="assets/Group 73.png" alt="Bubble Hope" />
     </div>
 
     <h2 class="hero-title">
@@ -50,7 +50,7 @@
       <button
         type="button"
         class="branch-btn"
-        *ngFor="let branch of branches"
+        *ngFor="let branch of branches; trackBy: trackByIndex"
         [class.is-current]="isCurrentBranch(branch.id)"
         (click)="selectBranch(branch.id)"
       >

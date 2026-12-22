@@ -33,7 +33,7 @@
               [routerLink]="['/productdetails', item.slug]"
               [attr.aria-label]="productName(item)"
             >
-              <img [src]="item.imagePath" [alt]="productName(item)" loading="lazy" />
+              <img decoding="async" [src]="item.imagePath" [alt]="productName(item)" loading="lazy" />
             </button>
 
             <div class="wl-meta">

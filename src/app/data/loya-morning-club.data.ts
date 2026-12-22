@@ -510,9 +510,14 @@ export const LOYA_PRINTED_CARD_NOTE = {
 
 export const LOYA_KIDS_CALLOUT = {
   text: {
-    ar: 'مع الكارت: دخول Kids Area بـ 99 ج بدل 150 ج كل يوم، و79 ج يوم الإثنين + باقات Family Friday',
-    en: 'With the card: Kids Area entry for 99 EGP instead of 150 EGP daily, 79 EGP on Mondays + Family Friday packages',
+    ar: 'دخول منطقة الأطفال بـ 99 ج بدل 150 ج، و79 ج يوم الإثنين',
+    en: 'Kids Area entry for 99 EGP instead of 150, and 79 EGP on Mondays',
   } as Bi,
+  title: { ar: 'دخول منطقة الأطفال', en: 'Kids Area entry' } as Bi,
+  price: '99',
+  was: '150',
+  currency: { ar: 'ج', en: 'EGP' } as Bi,
+  note: { ar: 'مع كارت Loya · و79 ج يوم الإثنين', en: 'with the Loya card · 79 EGP on Mondays' } as Bi,
   cta: { ar: 'اعرف التفاصيل', en: 'See details' } as Bi,
   fragment: 'family-friday',
 };

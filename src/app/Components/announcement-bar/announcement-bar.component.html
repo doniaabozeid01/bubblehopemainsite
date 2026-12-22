@@ -3,7 +3,7 @@
     <div class="ab__track">
       <!-- The group is rendered twice; scrolling by exactly one group makes the loop seamless. -->
       <div class="ab__group" #group>
-        <ng-container *ngFor="let key of items">
+        <ng-container *ngFor="let key of items; trackBy: trackByIndex">
           <span class="ab__item" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
             <a *ngIf="key === 'xmas'" class="ab__xmas" routerLink="/products">
               <span class="ab__text">{{ 'announce.xmas' | translate }}</span>
@@ -21,7 +21,7 @@
       </div>
       <!-- inert: the copy is for the loop only, keep it out of the tab order -->
       <div class="ab__group" aria-hidden="true" inert>
-        <ng-container *ngFor="let key of items">
+        <ng-container *ngFor="let key of items; trackBy: trackByIndex">
           <span class="ab__item" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
             <a *ngIf="key === 'xmas'" class="ab__xmas" routerLink="/products" tabindex="-1">
               <span class="ab__text">{{ 'announce.xmas' | translate }}</span>

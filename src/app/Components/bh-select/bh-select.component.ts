@@ -28,6 +28,8 @@ let nextId = 0;
   ],
 })
 export class BhSelectComponent implements ControlValueAccessor {
+  trackByIndex = (index: number): number => index;
+
   @Input() options: BhSelectOption[] = [];
   @Input() placeholder = '';
   @Input() emptyText = '—';

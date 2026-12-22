@@ -42,14 +42,14 @@
 
       <!-- product (tiny when collapsed, full size when open) -->
       <div class="acc__media">
-        <img
+        <img loading="lazy" decoding="async"
           src="assets/img/category-placeholder.png"
           alt=""
           class="acc__img acc__img--hold"
           draggable="false"
           aria-hidden="true"
         />
-        <img
+        <img loading="lazy"
           *ngIf="cat.imageUrl && !cat.photoFailed"
           [src]="cat.imageUrl"
           [alt]="(languageService.languageChanged$ | async) === 'ar' ? cat.name_ar : cat.name"

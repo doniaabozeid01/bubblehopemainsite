@@ -2,7 +2,6 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
-  HostListener,
   NgZone,
   OnDestroy,
   OnInit,
@@ -71,19 +70,26 @@ export class AuthLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.host.nativeElement.addEventListener('click', this.onClickCapture, true);
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('resize', this.onResize, { passive: true });
+    });
     this.applyRest();
   }
 
   ngOnDestroy(): void {
     this.host.nativeElement.removeEventListener('click', this.onClickCapture, true);
+    window.removeEventListener('resize', this.onResize);
     this.tween?.kill();
     this.timers.forEach((id) => window.clearTimeout(id));
     this.sub?.unsubscribe();
     document.documentElement.classList.remove('auth-bleed');
   }
 
-  @HostListener('window:resize')
-  onResize(): void {
+  private onResize = (): void => {
+    this.zone.run(() => this.handleResize());
+  };
+
+  private handleResize(): void {
     if (this.tween) {
       this.tween.kill();
       this.tween = undefined;

@@ -45,6 +45,11 @@ $scoop-h: clamp(2.5rem, 5vw, 3.5rem);
     pointer-events: auto;
     z-index: 2;
   }
+
+  &:not(.is-active),
+  &:not(.is-active) * {
+    animation-play-state: paused !important;
+  }
 }
 
 /* ========== CHRISTMAS SPECIALS ========== */
@@ -1247,19 +1252,19 @@ app-christmas-hero {
 
 @keyframes app-ticker-scroll {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @keyframes app-ticker-scroll-rtl {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(50%);
+    transform: translate3d(50%, 0, 0);
   }
 }
 
@@ -1665,10 +1670,10 @@ app-christmas-hero {
 @keyframes pearl-float {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translate3d(0, -10px, 0);
   }
 }
 

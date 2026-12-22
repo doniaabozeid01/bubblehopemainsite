@@ -3,7 +3,6 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
-  HostListener,
   NgZone,
   OnDestroy,
   OnInit,
@@ -33,6 +32,8 @@ export interface HeroSlide {
   styleUrls: ['./advertise-carousel.component.scss'],
 })
 export class AdvertiseCarouselComponent implements OnInit, AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('track', { static: false }) trackRef?: ElementRef<HTMLElement>;
 
   activeIndex = 0;
@@ -145,12 +146,19 @@ export class AdvertiseCarouselComponent implements OnInit, AfterViewInit, OnDest
   ngAfterViewInit(): void {
     this.startAutoplay();
     setTimeout(() => this.playIntro(), 60);
+    const track = this.trackRef?.nativeElement;
+    this.ngZone.runOutsideAngular(() => {
+      if (track) track.addEventListener('scroll', this.onScroll, { passive: true });
+      window.addEventListener('resize', this.onResize, { passive: true });
+    });
   }
 
   ngOnDestroy(): void {
     this.langSub?.unsubscribe();
     this.stopAutoplay();
     this.gsapCtx?.revert();
+    this.trackRef?.nativeElement.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('resize', this.onResize);
   }
 
   get slides(): HeroSlide[] {
@@ -163,7 +171,7 @@ export class AdvertiseCarouselComponent implements OnInit, AfterViewInit, OnDest
 
   trackById = (_: number, s: HeroSlide) => s.id;
 
-  onScroll(): void {
+  onScroll = (): void => {
     const el = this.trackRef?.nativeElement;
     if (!el) return;
     const w = el.clientWidth || 1;
@@ -172,22 +180,24 @@ export class AdvertiseCarouselComponent implements OnInit, AfterViewInit, OnDest
     const idx = Math.round(offset / w);
     const next = Math.max(0, Math.min(idx, this.slides.length - 1));
     if (next !== this.activeIndex) {
-      this.activeIndex = next;
+      this.ngZone.run(() => {
+        this.activeIndex = next;
+        this.cdr.detectChanges();
+      });
       if (this.slides[next]?.kind === 'brand') {
         setTimeout(() => this.playIntro(), 30);
       }
     }
-  }
+  };
 
   goTo(index: number): void {
     this.scrollTo(index, true);
     this.startAutoplay();
   }
 
-  @HostListener('window:resize')
-  onResize(): void {
+  private onResize = (): void => {
     setTimeout(() => this.scrollTo(this.activeIndex, false), 50);
-  }
+  };
 
   private scrollTo(index: number, smooth: boolean): void {
     const el = this.trackRef?.nativeElement;
@@ -203,13 +213,18 @@ export class AdvertiseCarouselComponent implements OnInit, AfterViewInit, OnDest
   private startAutoplay(): void {
     this.stopAutoplay();
     if (this.slides.length < 2) return;
-    this.autoTimer = setInterval(() => {
-      const next = (this.activeIndex + 1) % this.slides.length;
-      this.scrollTo(next, true);
-      if (this.slides[next]?.kind === 'brand') {
-        setTimeout(() => this.playIntro(), 80);
-      }
-    }, 5800);
+    this.ngZone.runOutsideAngular(() => {
+      this.autoTimer = setInterval(() => {
+        if (document.hidden) return;
+        this.ngZone.run(() => {
+          const next = (this.activeIndex + 1) % this.slides.length;
+          this.scrollTo(next, true);
+          if (this.slides[next]?.kind === 'brand') {
+            setTimeout(() => this.playIntro(), 80);
+          }
+        });
+      }, 5800);
+    });
   }
 
   private stopAutoplay(): void {

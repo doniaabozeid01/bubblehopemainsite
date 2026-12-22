@@ -91,6 +91,11 @@ const routes: Routes = [
     ]
   },
   { path: 'recipe-render', component: RecipeRenderComponent },
+  {
+    path: 'morning-club/pass',
+    loadChildren: () =>
+      import('./Components/morning-club-pass/morning-club-pass.module').then(m => m.MorningClubPassModule),
+  },
   // optional fallback
   { path: '**', redirectTo: 'home' }
 

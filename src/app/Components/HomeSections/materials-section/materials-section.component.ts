@@ -32,6 +32,8 @@ export interface MaterialPillar {
   styleUrls: ['./materials-section.component.scss'],
 })
 export class MaterialsSectionComponent implements OnInit, AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('materialsCarousel') materialsCarousel?: CarouselComponent;
 
   /** Desktop shows every category as a card; phones keep the swipe carousel. */

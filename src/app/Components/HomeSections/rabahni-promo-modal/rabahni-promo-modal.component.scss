@@ -905,16 +905,16 @@ $cream: #fffbf5;
 
 
 /* ================================================================ Loya Morning Club variant */
-$loya-magenta: #e11d6b;
-$loya-deep: #d81b60;
-$loya-coral: #ff5c8a;
-$loya-plum: #5a0b2f;
+$loya-magenta: #ff7304;
+$loya-deep: #e24f00;
+$loya-coral: #ff9a3d;
+$loya-plum: #1b2744;
 
 .rabahni-card--loya {
   background:
     radial-gradient(ellipse 70% 80% at 12% 88%, rgba($loya-coral, 0.2), transparent 58%),
     radial-gradient(ellipse 55% 50% at 92% 8%, rgba($loya-magenta, 0.16), transparent 52%),
-    linear-gradient(165deg, #fffefe 0%, #fff1f6 52%, #ffe0ec 100%);
+    linear-gradient(165deg, #fffefb 0%, #fff7ec 52%, #ffefd8 100%);
   box-shadow:
     0 0 0 1px rgba($loya-magenta, 0.12),
     0 0 90px -18px rgba($loya-magenta, 0.55),
@@ -946,10 +946,10 @@ $loya-plum: #5a0b2f;
   .rabahni-confetti {
     .c0, .c3 { background: $loya-coral; }
     .c1, .c4 { background: $loya-magenta; }
-    .c2 { background: #ffc2d6; }
+    .c2 { background: #ffe18d; }
     .c5 { background: #fff; }
-    span:nth-child(7), span:nth-child(9) { background: $loya-coral; }
-    span:nth-child(10) { background: #ffc2d6; }
+    span:nth-child(7), span:nth-child(9) { background: #1b7fa3; }
+    span:nth-child(10) { background: #ffe18d; }
   }
 
   .rabahni-headline {
@@ -1017,7 +1017,7 @@ $loya-plum: #5a0b2f;
   font-size: 1rem;
   font-weight: 800;
   color: #fff;
-  background: linear-gradient(135deg, $loya-magenta, $loya-deep 60%, #b3124f);
+  background: linear-gradient(135deg, #ff9a3d, $loya-magenta 55%, $loya-deep);
   box-shadow: 0 16px 28px -14px rgba($loya-magenta, 0.9);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 

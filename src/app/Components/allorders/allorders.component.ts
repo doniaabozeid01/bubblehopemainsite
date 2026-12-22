@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
@@ -52,6 +52,8 @@ const IDLE_EVERY_N_TICKS = 8;
   styleUrls: ['./allorders.component.scss']
 })
 export class AllordersComponent implements OnInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   orders: any;
   activeOrders: any[] = [];
   pastOrders: any[] = [];
@@ -86,10 +88,15 @@ export class AllordersComponent implements OnInit, OnDestroy {
     private seoService: SeoService,
     private activeOrdersService: ActiveOrdersService,
     private translate: TranslateService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+    });
     this.api.GetUserId().subscribe({
       next: (res) => {
         this.seoService.updateTitleAndDescription(
@@ -130,6 +137,7 @@ export class AllordersComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.pollSub?.unsubscribe();
+    window.removeEventListener('scroll', this.onWindowScroll);
   }
 
   @HostListener('document:visibilitychange')
@@ -340,11 +348,14 @@ export class AllordersComponent implements OnInit, OnDestroy {
   goToProducts() {
     this.route.navigate(["/products"]);
   }
- @HostListener('window:scroll', [])
-  onWindowScroll() {
-    const scrollPosition = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    this.showScrollButton = scrollPosition > 300;
-  }
+  private onWindowScroll = (): void => {
+    const next = (window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0) > 300;
+    if (next === this.showScrollButton) return;
+    this.zone.run(() => {
+      this.showScrollButton = next;
+      this.cdr.markForCheck();
+    });
+  };
 
   scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });

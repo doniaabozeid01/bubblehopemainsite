@@ -6,7 +6,7 @@
     <div class="events-hero__bg" #heroBg>
       <div class="events-hero__slides">
         <img
-          *ngFor="let slide of heroSlides; let i = index"
+          *ngFor="let slide of heroSlides; let i = index; trackBy: trackByIndex"
           class="events-hero__bg-img"
           [class.events-hero__bg-img--active]="i === heroSlideIndex"
           [src]="slide.src"
@@ -22,7 +22,7 @@
 
     <div class="events-hero__bubbles" #heroBubblesLayer aria-hidden="true">
       <span
-        *ngFor="let b of heroBubbles"
+        *ngFor="let b of heroBubbles; trackBy: trackByIndex"
         class="events-hero__bubble"
         [class.events-hero__bubble--orange]="b.variant === 0"
         [class.events-hero__bubble--teal]="b.variant === 1"
@@ -136,7 +136,7 @@
             </div>
 
             <div class="events-split__details">
-              <div *ngFor="let branch of splitBranches" class="events-split__branch-card">
+              <div *ngFor="let branch of splitBranches; trackBy: trackByIndex" class="events-split__branch-card">
                 <div class="events-split__branch-info">
                   <strong>{{ ('bubbleEvents.page.split.branches.' + branch.id + '.name') | translate }}</strong>
                   <span>{{ ('bubbleEvents.page.split.branches.' + branch.id + '.capacity') | translate }}</span>
@@ -187,7 +187,7 @@
             </div>
 
             <div class="events-split__details">
-              <div *ngFor="let key of cateringHighlightKeys" class="events-split__highlight">
+              <div *ngFor="let key of cateringHighlightKeys; trackBy: trackByIndex" class="events-split__highlight">
                 <span class="events-split__highlight-dot" aria-hidden="true"></span>
                 <span>{{ ('bubbleEvents.page.split.cateringHighlights.' + key) | translate }}</span>
               </div>
@@ -215,7 +215,7 @@
       <p class="events-gallery__lead">{{ 'bubbleEvents.page.gallery.lead' | translate }}</p>
 
       <ul class="events-gallery__stats">
-        <li *ngFor="let stat of galleryStats">
+        <li *ngFor="let stat of galleryStats; trackBy: trackByIndex">
           <strong>{{ stat.valueKey | translate }}</strong>
           <span>{{ stat.labelKey | translate }}</span>
         </li>
@@ -289,7 +289,7 @@
 
         <div class="events-showcase__stack" aria-label="More moments">
           <button
-            *ngFor="let item of galleryStackItems; let i = index"
+            *ngFor="let item of galleryStackItems; let i = index; trackBy: trackByIndex"
             type="button"
             class="events-showcase__stack-card"
             [class.events-showcase__stack-card--offset]="i === 1"
@@ -315,7 +315,7 @@
 
         <div #galleryRail class="events-showcase__rail">
           <button
-            *ngFor="let item of galleryItems; let i = index"
+            *ngFor="let item of galleryItems; let i = index; trackBy: trackByIndex"
             type="button"
             class="events-showcase__thumb"
             [class.is-active]="galleryActiveIndex === i"
@@ -345,8 +345,8 @@
       <div class="events-showcase__marquee" aria-hidden="true">
         <div class="events-showcase__marquee-row events-showcase__marquee-row--a">
           <div class="events-showcase__marquee-track">
-            <ng-container *ngFor="let _ of marqueeCopies">
-              <span *ngFor="let key of galleryMarqueeKeys" class="events-showcase__marquee-chip">
+            <ng-container *ngFor="let _ of marqueeCopies; trackBy: trackByIndex">
+              <span *ngFor="let key of galleryMarqueeKeys; trackBy: trackByIndex" class="events-showcase__marquee-chip">
                 {{ key | translate }}
               </span>
             </ng-container>
@@ -354,8 +354,8 @@
         </div>
         <div class="events-showcase__marquee-row events-showcase__marquee-row--b">
           <div class="events-showcase__marquee-track">
-            <ng-container *ngFor="let _ of marqueeCopies">
-              <span *ngFor="let key of galleryMarqueeKeysReversed" class="events-showcase__marquee-chip">
+            <ng-container *ngFor="let _ of marqueeCopies; trackBy: trackByIndex">
+              <span *ngFor="let key of galleryMarqueeKeysReversed; trackBy: trackByIndex" class="events-showcase__marquee-chip">
                 {{ key | translate }}
               </span>
             </ng-container>
@@ -373,7 +373,7 @@
     </header>
 
     <div class="events-packages__grid">
-      <article *ngFor="let pkg of packages" class="events-package-card">
+      <article *ngFor="let pkg of packages; trackBy: trackByIndex" class="events-package-card">
         <div class="events-package-card__top">
           <div class="events-package-card__icon" aria-hidden="true">
             <i class="bi" [ngClass]="pkg.icon"></i>
@@ -465,7 +465,7 @@
                 [attr.aria-label]="'bubbleEvents.page.booking.eventTypeLabel' | translate"
               >
                 <li
-                  *ngFor="let option of eventTypeOptions"
+                  *ngFor="let option of eventTypeOptions; trackBy: trackByIndex"
                   role="option"
                   [attr.aria-selected]="booking.eventType === option.id"
                   [class.is-active]="booking.eventType === option.id"
@@ -533,7 +533,7 @@
                 [attr.aria-label]="'bubbleEvents.page.booking.venueLabel' | translate"
               >
                 <li
-                  *ngFor="let option of venueOptions"
+                  *ngFor="let option of venueOptions; trackBy: trackByIndex"
                   role="option"
                   [attr.aria-selected]="booking.venue === option.id"
                   [class.is-active]="booking.venue === option.id"
@@ -594,7 +594,7 @@
     </button>
 
     <div class="events-lightbox__media">
-      <img
+      <img loading="lazy" decoding="async"
         *ngIf="activeGalleryItem.type === 'image'"
         [src]="activeGalleryItem.src"
         [alt]="galleryKey(activeGalleryItem, 'alt') | translate"

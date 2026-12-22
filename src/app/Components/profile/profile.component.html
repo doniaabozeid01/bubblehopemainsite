@@ -96,7 +96,7 @@
       <div class="address-list" *ngIf="user.address.length; else noAddress">
         <article
           class="address-card"
-          *ngFor="let addr of user.address"
+          *ngFor="let addr of user.address; trackBy: trackByIndex"
           [class.is-default]="addr.isDefault"
         >
           <div class="address-card__top">
@@ -213,7 +213,7 @@
             </button>
             <ul class="nice-select__menu" *ngIf="openSelect === 'country'" (click)="$event.stopPropagation()">
               <li
-                *ngFor="let c of countries"
+                *ngFor="let c of countries; trackBy: trackByIndex"
                 [class.active]="c.id === addressForm.value.countryId"
                 (click)="pickCountry(c.id, $event)"
               >
@@ -255,7 +255,7 @@
               (click)="$event.stopPropagation()"
             >
               <li
-                *ngFor="let g of governorates"
+                *ngFor="let g of governorates; trackBy: trackByIndex"
                 [class.active]="g.id === addressForm.value.governorateId"
                 (click)="pickGovernorate(g.id, $event)"
               >
@@ -293,7 +293,7 @@
             </button>
             <ul class="nice-select__menu" *ngIf="openSelect === 'city'" (click)="$event.stopPropagation()">
               <li
-                *ngFor="let c of cities"
+                *ngFor="let c of cities; trackBy: trackByIndex"
                 [class.active]="c.id === addressForm.value.cityId"
                 (click)="pickCity(c.id, $event)"
               >
@@ -334,7 +334,7 @@
               (click)="$event.stopPropagation()"
             >
               <li
-                *ngFor="let d of districts"
+                *ngFor="let d of districts; trackBy: trackByIndex"
                 [class.active]="d.id === addressForm.value.districtId"
                 (click)="pickDistrict(d.id, $event)"
               >

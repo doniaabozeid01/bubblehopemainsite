@@ -16,7 +16,7 @@
         class="materials__acc-item"
         role="listitem"
         tabindex="0"
-        *ngFor="let pillar of pillars; let i = index"
+        *ngFor="let pillar of pillars; let i = index; trackBy: trackByIndex"
         [class.is-active]="i === active"
         (mouseenter)="hover(i)"
         (focus)="activate(i)"
@@ -26,7 +26,7 @@
         <span class="materials__acc-label">{{ pillarCategory(pillar) }}</span>
 
         <div class="materials__acc-cup">
-          <img [src]="pillar.image" [alt]="pillarTitle(pillar)" loading="lazy" />
+          <img decoding="async" [src]="pillar.image" [alt]="pillarTitle(pillar)" loading="lazy" />
         </div>
 
         <div class="materials__acc-copy" [attr.aria-hidden]="i !== active">
@@ -80,7 +80,7 @@
         class="materials-carousel"
         [options]="mobileOptions"
       >
-        <ng-template carouselSlide *ngFor="let pillar of pillars; let i = index">
+        <ng-template carouselSlide *ngFor="let pillar of pillars; let i = index; trackBy: trackByIndex">
           <article class="materials__card">
             <span class="materials__watermark materials__watermark--sm" aria-hidden="true">
               {{ pillar.num }}
@@ -93,8 +93,8 @@
                 class="materials__collage materials__collage--stack"
                 [attr.data-count]="pillar.images.length"
               >
-                <img
-                  *ngFor="let src of pillar.images; let imgI = index"
+                <img decoding="async"
+                  *ngFor="let src of pillar.images; let imgI = index; trackBy: trackByIndex"
                   [src]="src"
                   [alt]="imgI === 0 ? pillarTitle(pillar) : ''"
                   [attr.aria-hidden]="imgI === 0 ? null : true"

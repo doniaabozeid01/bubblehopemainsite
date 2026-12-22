@@ -22,13 +22,13 @@
   <div class="our-material__band" dir="ltr">
     <div class="our-material__track our-material__track--a" aria-hidden="true">
       <div class="our-material__item" *ngFor="let src of track; trackBy: trackByIndex">
-        <img [src]="src" alt="" />
+        <img loading="lazy" decoding="async" [src]="src" alt="" />
       </div>
     </div>
 
     <div class="our-material__track our-material__track--b" aria-hidden="true">
       <div class="our-material__item" *ngFor="let src of trackAlt; trackBy: trackByIndex">
-        <img [src]="src" alt="" />
+        <img loading="lazy" decoding="async" [src]="src" alt="" />
       </div>
     </div>
   </div>

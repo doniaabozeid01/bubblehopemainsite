@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
@@ -66,7 +66,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private toastr: ToastrService,
     public languageService: LanguageService,
     public api: ApiService,
-    private rawCategories: RawCategoriesService
+    private rawCategories: RawCategoriesService,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -177,19 +179,26 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.subs.add(this.languageService.languageChanged$.subscribe(() => {
       if (this.branchId) this.updateBranchName(this.branchId);
     }));
+
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+    });
   }
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
+    window.removeEventListener('scroll', this.onWindowScroll);
     document.body.style.overflow = '';
   }
 
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
+  private onWindowScroll = (): void => {
     const next = window.scrollY > 24;
     if (next === this.scrolled) return;
-    this.scrolled = next;
-  }
+    this.zone.run(() => {
+      this.scrolled = next;
+      this.cdr.markForCheck();
+    });
+  };
 
   toggleMenu(): void {
     this.isMenuOpen = !this.isMenuOpen;

@@ -4,7 +4,7 @@
       <div class="kids-hero__overlay" aria-hidden="true"></div>
       <div class="kids-hero__bubbles" aria-hidden="true">
         <span
-          *ngFor="let b of floatingBubbles"
+          *ngFor="let b of floatingBubbles; trackBy: trackByIndex"
           class="kids-hero__bubble"
           [class.kids-hero__bubble--orange]="b.variant === 0"
           [class.kids-hero__bubble--teal]="b.variant === 1"
@@ -120,7 +120,7 @@
             <button
               type="button"
               class="activity-card"
-              *ngFor="let activity of activities"
+              *ngFor="let activity of activities; trackBy: trackByIndex"
               (click)="selectActivity(activity)"
             >
               <span class="activity-card__icon" aria-hidden="true">{{
@@ -163,7 +163,7 @@
             <button
               type="button"
               class="session-btn"
-              *ngFor="let session of visibleSessions"
+              *ngFor="let session of visibleSessions; trackBy: trackByIndex"
               [class.session-btn--active]="selectedSessionKey === session.sessionKey"
               [class.session-btn--full]="session.isFull"
               [disabled]="session.isFull"
@@ -265,7 +265,7 @@
                 <button
                   type="button"
                   class="age-option"
-                  *ngFor="let age of ageOptions"
+                  *ngFor="let age of ageOptions; trackBy: trackByIndex"
                   [class.age-option--active]="form.get('childAge')?.value === age"
                   [attr.aria-pressed]="form.get('childAge')?.value === age"
                   (click)="selectChildAge(age)"
@@ -367,10 +367,10 @@
 
       <div class="kids-bento">
         <article
-          *ngFor="let zone of activityZones"
+          *ngFor="let zone of activityZones; trackBy: trackByIndex"
           class="bento"
           [ngClass]="'bento--' + zone.id">
-          <img
+          <img decoding="async"
             class="bento__photo"
             [src]="zone.image"
             [alt]="('kidsArea.page.zones.' + zone.id + '.alt') | translate"
@@ -424,7 +424,7 @@
             <span>{{ 'kidsArea.page.parents.menuEyebrow' | translate }}</span>
           </h3>
           <div class="parents-menu__grid">
-            <article *ngFor="let item of parentsMenuItems" class="parents-menu__card">
+            <article *ngFor="let item of parentsMenuItems; trackBy: trackByIndex" class="parents-menu__card">
               <span class="parents-menu__icon" aria-hidden="true">
                 <i class="bi" [ngClass]="item.icon"></i>
               </span>
@@ -441,7 +441,7 @@
             <span>{{ 'kidsArea.page.parents.perksEyebrow' | translate }}</span>
           </h3>
           <div class="parents-perks__grid">
-            <article *ngFor="let perk of parentsPerks" class="parents-perk">
+            <article *ngFor="let perk of parentsPerks; trackBy: trackByIndex" class="parents-perk">
               <span class="parents-perk__icon" aria-hidden="true">
                 <i class="bi" [ngClass]="perk.icon"></i>
               </span>

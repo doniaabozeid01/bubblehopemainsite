@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
@@ -44,7 +44,7 @@ export interface RawProductGroup {
   templateUrl: './raw-material-products.component.html',
   styleUrls: ['./raw-material-products.component.scss']
 })
-export class RawMaterialProductsComponent implements OnDestroy {
+export class RawMaterialProductsComponent implements OnInit, OnDestroy {
   constructor(
     private api: ApiService,
     private route: ActivatedRoute,
@@ -55,7 +55,9 @@ export class RawMaterialProductsComponent implements OnDestroy {
     private rawCategories: RawCategoriesService,
     private cartCountService: CartCountService,
     private wishlistCountService: WishlistCountService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef
   ) { }
 
   products: any[] = [];
@@ -111,6 +113,9 @@ export class RawMaterialProductsComponent implements OnDestroy {
   trackByProduct = (_: number, item: any) => item.id ?? item.slug;
 
   ngOnInit() {
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+    });
     this.loadState = 'loading';
 
     this.languageService.languageChanged$
@@ -170,6 +175,7 @@ export class RawMaterialProductsComponent implements OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     if (this.searchTimer) clearTimeout(this.searchTimer);
+    window.removeEventListener('scroll', this.onWindowScroll);
   }
 
   onSearchChange(value: string): void {
@@ -302,11 +308,14 @@ export class RawMaterialProductsComponent implements OnDestroy {
     );
   }
 
-  @HostListener('window:scroll', [])
-  onWindowScroll() {
-    const y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    this.showScrollButton = y > 300;
-  }
+  private onWindowScroll = (): void => {
+    const next = (window.pageYOffset || document.documentElement.scrollTop || 0) > 300;
+    if (next === this.showScrollButton) return;
+    this.zone.run(() => {
+      this.showScrollButton = next;
+      this.cdr.markForCheck();
+    });
+  };
   scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
   gotodetails(product: any) {

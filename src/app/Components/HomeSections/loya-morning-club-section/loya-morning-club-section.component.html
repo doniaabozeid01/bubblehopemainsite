@@ -12,10 +12,13 @@
     <div class="lmc__sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
     <div class="lmc__copy">
-      <span class="lmc__eyebrow">
-        <span class="lmc__dot" aria-hidden="true"></span>
-        {{ copy.eyebrow | bi: lang }}
-      </span>
+      <div class="lmc__brand">
+        <img loading="lazy" decoding="async" class="lmc__logo" src="assets/Group 73.png" alt="Bubble Hope" width="335" height="199" />
+        <span class="lmc__eyebrow">
+          <span class="lmc__dot" aria-hidden="true"></span>
+          {{ copy.eyebrow | bi: lang }}
+        </span>
+      </div>
 
       <h2 class="lmc__title">
         {{ offer.title | bi: lang }}
@@ -27,7 +30,7 @@
         <li class="lmc__pill lmc__pill--solid">
           <i class="bi bi-stars" aria-hidden="true"></i>{{ offer.pilot | bi: lang }}
         </li>
-        <li class="lmc__pill" *ngFor="let b of branches">
+        <li class="lmc__pill" *ngFor="let b of branches; trackBy: trackByIndex">
           <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ b.name | bi: lang }}
         </li>
         <li class="lmc__pill lmc__pill--warn">
@@ -36,7 +39,7 @@
       </ul>
 
       <ul class="lmc__pillars">
-        <li *ngFor="let p of pillars">
+        <li *ngFor="let p of pillars; trackBy: trackByIndex">
           <a
             class="lmc__pillar"
             routerLink="/morning-club"

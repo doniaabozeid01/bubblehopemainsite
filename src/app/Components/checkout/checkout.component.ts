@@ -16,6 +16,8 @@ import { CartCountService } from 'src/app/services/cart-count.service';
   styleUrls: ['./checkout.component.scss']
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
 
   readonly FulfillmentType = {
     Delivery: 1,

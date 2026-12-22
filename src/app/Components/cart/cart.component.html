@@ -31,7 +31,7 @@
           *ngFor="let item of cart?.cartItems; trackBy: trackById"
         >
           <div class="cart-row__product">
-            <img
+            <img loading="lazy" decoding="async"
               class="cart-row__img"
               [src]="item.imagePath"
               [alt]="(languageService.languageChanged$ | async) === 'ar' ? item.name_ar : item.name"

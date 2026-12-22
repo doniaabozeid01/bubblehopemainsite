@@ -10,7 +10,7 @@
   <div class="rabahni-card" [class.rabahni-card--loya]="variant === 'loya'" (click)="$event.stopPropagation()" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
     <div class="rabahni-glow" aria-hidden="true"></div>
     <div class="rabahni-confetti" aria-hidden="true">
-      <span *ngFor="let c of confetti" [class]="'c' + (c % 6)"></span>
+      <span *ngFor="let c of confetti; trackBy: trackByIndex" [class]="'c' + (c % 6)"></span>
     </div>
 
     <header class="rabahni-chrome">
@@ -58,7 +58,7 @@
         </div>
 
         <div class="rabahni-qrbox">
-          <img class="rabahni-qr" [src]="qrSrc" width="92" height="92" alt="Rabahni QR">
+          <img loading="lazy" decoding="async" class="rabahni-qr" [src]="qrSrc" width="92" height="92" alt="Rabahni QR">
           <div class="rabahni-qrbox__copy">
             <p>{{ 'home.rabahniPromo.scan' | translate }}</p>
             <button type="button" class="rabahni-more" (click)="learnMore()">
@@ -72,7 +72,7 @@
 
       <div class="rabahni-stage" aria-hidden="true">
         <div class="rabahni-stage__orb"></div>
-        <div class="rabahni-float" *ngFor="let f of floats" [ngClass]="'rabahni-float--' + f.key">
+        <div class="rabahni-float" *ngFor="let f of floats; trackBy: trackByIndex" [ngClass]="'rabahni-float--' + f.key">
           <span class="rabahni-float__icon" [ngSwitch]="f.key">
             <svg *ngSwitchCase="'win'" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.35A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.35 12H8a4 4 0 0 1-4-4V5h3V3Zm-1 4v1a2 2 0 0 0 2 2V7H6Zm12 0h-2v3a2 2 0 0 0 2-2V7Z"/></svg>
             <svg *ngSwitchCase="'live'" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
@@ -87,8 +87,8 @@
 
         <div class="rabahni-device">
           <div class="rabahni-device__screen">
-            <img
-              *ngFor="let shot of shots; let i = index"
+            <img loading="lazy" decoding="async"
+              *ngFor="let shot of shots; let i = index; trackBy: trackByIndex"
               [src]="shot"
               [class.is-on]="i === shotIndex"
               alt=""
@@ -106,7 +106,7 @@
         <p class="rabahni-sub loya-sub">{{ copy.modalSub | bi: lang }}</p>
 
         <ul class="loya-chips">
-          <li *ngFor="let b of loyaBranches"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ b.name | bi: lang }}</li>
+          <li *ngFor="let b of loyaBranches; trackBy: trackByIndex"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ b.name | bi: lang }}</li>
           <li class="loya-chips__warn"><i class="bi bi-shop" aria-hidden="true"></i>{{ loyaOffer.dineInOnly | bi: lang }}</li>
         </ul>
 
@@ -122,7 +122,7 @@
 
       <div class="rabahni-stage loya-stage" aria-hidden="true">
         <div class="loya-visual">
-          <img
+          <img loading="lazy"
             class="loya-visual__img"
             [src]="loyaConfig.mockupImagePath"
             width="1600"

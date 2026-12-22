@@ -3,7 +3,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
-  HostListener,
+  NgZone,
   OnDestroy,
   ViewChild,
   ViewChildren,
@@ -60,6 +60,8 @@ import {
   ],
 })
 export class ProductDetailsComponent implements AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('galleryTrack') galleryTrack?: ElementRef<HTMLElement>;
   @ViewChild('gallerySticky') gallerySticky?: ElementRef<HTMLElement>;
   @ViewChild('checkoutWrap') checkoutWrap?: ElementRef<HTMLElement>;
@@ -88,7 +90,8 @@ export class ProductDetailsComponent implements AfterViewInit, OnDestroy {
     private toastr: ToastrService,
     private seoService: SeoService,
     private translate: TranslateService,
-    public languageService: LanguageService
+    public languageService: LanguageService,
+    private zone: NgZone
   ) {}
 
   get isAr(): boolean {
@@ -260,20 +263,24 @@ export class ProductDetailsComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.scheduleGalleryStickyUpdate();
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.onGalleryViewportChange, { passive: true });
+      window.addEventListener('resize', this.onGalleryViewportChange, { passive: true });
+    });
   }
 
   ngOnDestroy(): void {
     this.branchSub?.unsubscribe();
     cancelAnimationFrame(this.galleryStickyFrame);
+    window.removeEventListener('scroll', this.onGalleryViewportChange);
+    window.removeEventListener('resize', this.onGalleryViewportChange);
     this.resetGallerySticky();
     this.resetCheckoutDock();
   }
 
-  @HostListener('window:scroll')
-  @HostListener('window:resize')
-  onGalleryViewportChange(): void {
+  private onGalleryViewportChange = (): void => {
     this.scheduleGalleryStickyUpdate();
-  }
+  };
 
   private scheduleGalleryStickyUpdate(): void {
     cancelAnimationFrame(this.galleryStickyFrame);

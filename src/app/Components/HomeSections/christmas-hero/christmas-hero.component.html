@@ -52,7 +52,7 @@
           [attr.aria-selected]="activeIndex === i"
           (click)="choose(i)"
         >
-          <img class="xh__pill-thumb" [src]="d.thumb" alt="" width="30" height="30" loading="lazy" draggable="false" />
+          <img decoding="async" class="xh__pill-thumb" [src]="d.thumb" alt="" width="30" height="30" loading="lazy" draggable="false" />
           <span class="xh__pill-name">{{ short(d) }}</span>
           <span class="xh__pill-bar" aria-hidden="true"></span>
         </button>
@@ -63,7 +63,7 @@
     <div class="xh__stage">
       <div class="xh__bloom" aria-hidden="true">
         <span
-          *ngFor="let d of drinks; let i = index"
+          *ngFor="let d of drinks; let i = index; trackBy: trackByIndex"
           class="xh__bloom-layer"
           [ngClass]="'xh__bloom-layer--' + d.id"
           [class.is-on]="activeIndex === i"
@@ -91,6 +91,9 @@
                 [src]="d.poster"
                 [alt]="activeIndex === i ? d.latin : ''"
                 draggable="false"
+                loading="eager"
+                decoding="async"
+                [attr.fetchpriority]="activeIndex === i ? 'high' : 'low'"
               />
               <video
                 *ngIf="activeIndex === i && d.video"

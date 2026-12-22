@@ -114,6 +114,12 @@ export class AnytimeClockComponent implements OnInit, AfterViewInit, OnDestroy {
   private observer?: IntersectionObserver;
   private branchSub?: Subscription;
   private mm?: gsap.MatchMedia;
+  private inView = true;
+  private readonly onVisibility = (): void => {
+    if (this.reduceMotion) return;
+    if (document.hidden || !this.inView) this.stopClock();
+    else this.startClock();
+  };
 
   constructor(
     public languageService: LanguageService,
@@ -162,9 +168,11 @@ export class AnytimeClockComponent implements OnInit, AfterViewInit, OnDestroy {
         this.syncClock(true);
         if (!this.reduceMotion) this.startClock();
         else this.startSlowCycle();
+        document.addEventListener('visibilitychange', this.onVisibility);
         return () => {
           this.stopClock();
           this.observer?.disconnect();
+          document.removeEventListener('visibilitychange', this.onVisibility);
         };
       }
     );
@@ -251,7 +259,8 @@ export class AnytimeClockComponent implements OnInit, AfterViewInit, OnDestroy {
     this.observer = new IntersectionObserver(
       ([entry]) => {
         if (this.reduceMotion) return;
-        if (entry.isIntersecting) this.startClock();
+        this.inView = entry.isIntersecting;
+        if (entry.isIntersecting && !document.hidden) this.startClock();
         else this.stopClock();
       },
       { threshold: 0.12 }

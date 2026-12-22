@@ -8,7 +8,7 @@
 
       <header class="brand">
         <a routerLink="/" class="brand__home">
-          <img class="brand__logo" src="assets/Group 73.png" alt="Bubble Hope" />
+          <img loading="eager" decoding="async" class="brand__logo" src="assets/Group 73.png" alt="Bubble Hope" />
         </a>
         <h1 class="title">{{ (step === 'otp' ? 'auth.log.otpTitle' : 'auth.log.title') | translate }}</h1>
         <p class="sub" *ngIf="step === 'login'">{{ 'auth.log.subtitle' | translate }}</p>

@@ -152,6 +152,8 @@ export interface HeroBubble {
   styleUrls: ['./bubble-events.component.scss'],
 })
 export class BubbleEventsComponent implements OnInit, OnDestroy, AfterViewInit {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('heroSection') heroSection!: ElementRef<HTMLElement>;
   @ViewChild('heroBg') heroBg!: ElementRef<HTMLElement>;
   @ViewChild('heroContent') heroContent!: ElementRef<HTMLElement>;
@@ -304,9 +306,14 @@ export class BubbleEventsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.langSub = this.translate.onLangChange.subscribe(() => this.updateSeo());
 
     if (typeof window !== 'undefined' && this.heroSlides.length > 1) {
-      this.heroSlideTimer = setInterval(() => {
-        this.heroSlideIndex = (this.heroSlideIndex + 1) % this.heroSlides.length;
-      }, this.heroSlideDuration);
+      this.zone.runOutsideAngular(() => {
+        this.heroSlideTimer = setInterval(() => {
+          if (document.hidden) return;
+          this.zone.run(() => {
+            this.heroSlideIndex = (this.heroSlideIndex + 1) % this.heroSlides.length;
+          });
+        }, this.heroSlideDuration);
+      });
     }
   }
 
@@ -316,7 +323,10 @@ export class BubbleEventsComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    this.zone.runOutsideAngular(() => this.initAnimations());
+    this.zone.runOutsideAngular(() => {
+      this.initAnimations();
+      window.addEventListener('resize', this.onWindowResize, { passive: true });
+    });
   }
 
   private initAnimations(): void {
@@ -458,12 +468,12 @@ export class BubbleEventsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.bubbleTweens.forEach((t) => t.kill());
     this.clearGalleryAutoplay();
     this.host.nativeElement.removeEventListener('mousemove', this.onMouseMove);
+    window.removeEventListener('resize', this.onWindowResize);
   }
 
-  @HostListener('window:resize')
-  onWindowResize(): void {
+  private onWindowResize = (): void => {
     this.updateGalleryHeroHeight();
-  }
+  };
 
   get featuredGalleryItem(): EventGalleryItem {
     return this.galleryItems[this.galleryActiveIndex];

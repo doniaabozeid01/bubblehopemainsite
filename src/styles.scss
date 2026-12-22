@@ -38,6 +38,29 @@ body {
   min-height: 100%;
 }
 
+/* Off-screen / hidden-tab motion freeze: same pixels when visible, no compositor work otherwise. */
+.bh-offscreen,
+.bh-offscreen * {
+  animation-play-state: paused !important;
+}
+
+html.bh-tab-hidden *,
+html.bh-tab-hidden *::before,
+html.bh-tab-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+app-hero-banner,
+app-announcement-bar,
+app-image-carousel,
+app-anytime-clock,
+app-recipe-motion,
+app-best-sellers,
+app-main-categories,
+app-footer {
+  contain: layout style;
+}
+
 html {
   height: 100%;
 }

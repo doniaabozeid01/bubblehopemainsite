@@ -19,6 +19,8 @@ import { DURATION, RecipeScene, RecipeSceneLabels, STEP_COUNT, stepStart } from 
   styleUrls: ['./recipe-motion.component.scss'],
 })
 export class RecipeMotionComponent implements AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('stage') stageRef?: ElementRef<HTMLElement>;
   @ViewChild('root') rootRef?: ElementRef<HTMLElement>;
   @ViewChild('progress') progressRef?: ElementRef<HTMLElement>;
@@ -38,6 +40,10 @@ export class RecipeMotionComponent implements AfterViewInit, OnDestroy {
   private reduceMotion = false;
   private observer?: IntersectionObserver;
   private langSub?: Subscription;
+  private readonly onVisibility = (): void => {
+    if (document.hidden) this.pause(false);
+    else if (this.inView && !this.userPaused && !this.reduceMotion) this.play();
+  };
   private audioCtx?: AudioContext;
   private audioBuffer?: AudioBuffer;
   private audioSrc?: AudioBufferSourceNode;
@@ -72,11 +78,15 @@ export class RecipeMotionComponent implements AfterViewInit, OnDestroy {
       );
       this.observer.observe(root);
     }
+    this.ngZone.runOutsideAngular(() => {
+      document.addEventListener('visibilitychange', this.onVisibility);
+    });
   }
 
   ngOnDestroy(): void {
     this.pause(false);
     this.observer?.disconnect();
+    document.removeEventListener('visibilitychange', this.onVisibility);
     this.langSub?.unsubscribe();
     this.scene?.destroy();
     this.audioCtx?.close();

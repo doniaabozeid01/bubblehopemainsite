@@ -39,7 +39,9 @@ export class MainLayoutComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.scheduleColorSync();
-    window.addEventListener('resize', this.onResize);
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('resize', this.onResize, { passive: true });
+    });
   }
 
   ngOnDestroy(): void {

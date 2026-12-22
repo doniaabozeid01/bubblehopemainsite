@@ -3,7 +3,6 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
-  HostListener,
   NgZone,
   OnDestroy,
   OnInit,
@@ -36,6 +35,8 @@ const SLOTS = ['back-left', 'back-right', 'mid-left', 'mid-right', 'front'] as c
   styleUrls: ['./hero-banner.component.scss'],
 })
 export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
+  trackByIndex = (index: number): number => index;
+
   @ViewChild('heroRoot', { static: true }) heroRoot!: ElementRef<HTMLElement>;
 
   drinkImage = `${CLOUD}/v1772444895/categories/a6yylqur6ifgnlx9mp02.png`;
@@ -239,6 +240,22 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
   private branchSub?: Subscription;
   private swipeStartX: number | null = null;
   private swipeStartY: number | null = null;
+  private inView = true;
+  private observer?: IntersectionObserver;
+  private readonly onVisibility = (): void => {
+    if (document.hidden) {
+      this.stopAutoplay();
+      this.stopFocusSpin();
+      this.stopOfferSpin();
+    } else if (this.inView) {
+      this.startAutoplay();
+      if (this.is('focus')) this.startFocusSpin();
+      if (this.is('offer')) this.startOfferSpin();
+    }
+  };
+  private readonly onResize = (): void => {
+    if (this.is('focus')) this.layoutFocus(false);
+  };
 
   constructor(
     private api: ApiService,
@@ -383,6 +400,28 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.startAutoplay();
     setTimeout(() => this.playIntro(), 80);
+    this.ngZone.runOutsideAngular(() => {
+      window.addEventListener('resize', this.onResize, { passive: true });
+      document.addEventListener('visibilitychange', this.onVisibility);
+      if (typeof IntersectionObserver !== 'undefined') {
+        this.observer = new IntersectionObserver(
+          ([entry]) => {
+            this.inView = !!entry?.isIntersecting;
+            if (!this.inView || document.hidden) {
+              this.stopAutoplay();
+              this.stopFocusSpin();
+              this.stopOfferSpin();
+            } else {
+              this.startAutoplay();
+              if (this.is('focus')) this.startFocusSpin();
+              if (this.is('offer')) this.startOfferSpin();
+            }
+          },
+          { threshold: 0.08 }
+        );
+        this.observer.observe(this.heroRoot.nativeElement);
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -394,6 +433,9 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stopFocusSpin();
     this.stopOfferSpin();
     this.gsapCtx?.revert();
+    this.observer?.disconnect();
+    window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibility);
   }
 
   copyOfferCode(): void {
@@ -480,13 +522,6 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
   onSwipeCancel(): void {
     this.swipeStartX = null;
     this.swipeStartY = null;
-  }
-
-  @HostListener('window:resize')
-  onResize(): void {
-    if (this.is('focus')) {
-      this.layoutFocus(false);
-    }
   }
 
   setFocus(index: number): void {
@@ -660,7 +695,12 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
     // Stay longer on the focus showcase and the launch deck
     // (the Christmas slide has its own 7s drink rotation, so give it two or three drinks)
     const ms = this.is('launch') ? 24000 : this.is('xmas') ? 18000 : this.is('focus') ? 12000 : 6500;
-    this.autoTimer = setInterval(() => this.next(), ms);
+    this.ngZone.runOutsideAngular(() => {
+      this.autoTimer = setInterval(() => {
+        if (!this.inView || document.hidden) return;
+        this.ngZone.run(() => this.next());
+      }, ms);
+    });
   }
 
   private stopAutoplay(): void {
@@ -674,11 +714,16 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stopFocusSpin();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
-    this.focusTimer = setInterval(() => {
-      this.focusIndex = (this.focusIndex + 1) % this.focusProducts.length;
-      this.layoutFocus(true);
-      this.cdr.detectChanges();
-    }, isMobile ? 1800 : 2200);
+    this.ngZone.runOutsideAngular(() => {
+      this.focusTimer = setInterval(() => {
+        if (!this.inView || document.hidden) return;
+        this.ngZone.run(() => {
+          this.focusIndex = (this.focusIndex + 1) % this.focusProducts.length;
+          this.layoutFocus(true);
+          this.cdr.detectChanges();
+        });
+      }, isMobile ? 1800 : 2200);
+    });
   }
 
   private stopFocusSpin(): void {
@@ -692,9 +737,12 @@ export class HeroBannerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stopOfferSpin();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (this.offerDrinks.length < 2) return;
-    this.offerTimer = setInterval(() => {
-      this.nextOfferDrink();
-    }, 2800);
+    this.ngZone.runOutsideAngular(() => {
+      this.offerTimer = setInterval(() => {
+        if (!this.inView || document.hidden) return;
+        this.ngZone.run(() => this.nextOfferDrink());
+      }, 2800);
+    });
   }
 
   private stopOfferSpin(): void {

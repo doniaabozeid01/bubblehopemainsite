@@ -1,12 +1,15 @@
-$magenta: #e11d6b;
-$magenta-deep: #d81b60;
-$coral: #ff5c8a;
-$plum: #5a0b2f;
-$ink: #2a1020;
-$muted: #7a5a69;
+/* Bubble Hope palette. Names stay so the rest of the file keeps working. */
+$magenta: #ff7f00;
+$magenta-deep: #f47524;
+$coral: #ff9a3d;
+$plum: #1b2744;
+$ink: #1b2744;
+$muted: #5d6780;
 $cream: #fffbf5;
-$blush: #fff1f6;
-$line: rgba($magenta, 0.16);
+$blush: #fff4e8;
+$line: rgba($plum, 0.1);
+$teal: #1b7fa3;
+$yellow: #ffe18d;
 
 :host {
   display: block;
@@ -74,12 +77,14 @@ button {
   padding: clamp(1.5rem, 4vw, 3.25rem);
   border-radius: clamp(1.5rem, 3vw, 2.5rem);
   overflow: hidden;
-  color: #fff;
+  color: $plum;
   background:
-    radial-gradient(70% 90% at 100% 0%, rgba($coral, 0.75) 0%, rgba($coral, 0) 62%),
-    radial-gradient(60% 80% at 0% 100%, rgba($plum, 0.55) 0%, rgba($plum, 0) 65%),
-    linear-gradient(150deg, $magenta 0%, $magenta-deep 55%, #b3124f 100%);
-  box-shadow: 0 30px 60px -32px rgba($magenta, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    radial-gradient(90% 80% at 100% 0%, rgba(#c8ebf1, 0.95) 0%, rgba(#c8ebf1, 0) 62%),
+    radial-gradient(80% 80% at 0% 100%, rgba($yellow, 0.78) 0%, rgba($yellow, 0) 60%),
+    linear-gradient(165deg, #fffefb 0%, #fff7ec 55%, #ffefd8 100%);
+  box-shadow:
+    0 26px 50px -30px rgba($magenta-deep, 0.45),
+    inset 0 0 0 1px rgba($magenta, 0.14);
 }
 
 .mc-hero__blob {
@@ -93,7 +98,7 @@ button {
     height: 24rem;
     inset-block-start: -10rem;
     inset-inline-start: -8rem;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+    background: radial-gradient(circle, rgba($teal, 0.16), rgba($teal, 0) 70%);
   }
 
   &--b {
@@ -101,7 +106,7 @@ button {
     height: 22rem;
     inset-block-end: -10rem;
     inset-inline-end: -6rem;
-    background: radial-gradient(circle, rgba(255, 190, 210, 0.38), rgba(255, 190, 210, 0) 70%);
+    background: radial-gradient(circle, rgba($magenta, 0.2), rgba($magenta, 0) 70%);
   }
 }
 
@@ -120,26 +125,40 @@ button {
   min-width: 0;
 }
 
+.mc-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 0.9rem;
+}
+
+.mc-brand__logo {
+  display: block;
+  width: clamp(4.6rem, 8vw, 6.4rem);
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba($magenta-deep, 0.18));
+}
+
 .mc-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.78rem !important;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  letter-spacing: 0.02em;
+  color: $plum;
+  background: #fff;
+  border: 1px solid rgba($magenta, 0.22);
+  box-shadow: 0 8px 16px -12px rgba($plum, 0.35);
 
   &__dot {
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.28);
+    background: $magenta;
+    box-shadow: 0 0 0 4px rgba($magenta, 0.18);
   }
 }
 
@@ -149,8 +168,8 @@ button {
   font-size: clamp(2.2rem, 5.4vw, 3.9rem) !important;
   font-weight: 800;
   line-height: 1.1;
+  color: $plum;
   text-wrap: balance;
-  text-shadow: 0 6px 24px rgba($plum, 0.35);
 }
 
 .mc-hero__tagline {
@@ -158,7 +177,7 @@ button {
   font-size: clamp(1.1rem, 2.3vw, 1.6rem);
   font-weight: 700;
   line-height: 1.4;
-  color: #ffe3ec;
+  color: $magenta;
 }
 
 .mc-hero__lead {
@@ -166,7 +185,7 @@ button {
   font-size: 1.02rem;
   font-weight: 600;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.9);
+  color: $muted;
 }
 
 .mc-pills {
@@ -183,15 +202,19 @@ button {
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  color: $plum;
+  background: #fff;
+  border: 1px solid rgba($plum, 0.08);
+  box-shadow: 0 8px 16px -14px rgba($plum, 0.4);
+
+  i {
+    color: $teal;
+  }
 
   small {
     font-size: 0.72rem;
     font-weight: 700;
-    opacity: 0.85;
+    color: $muted;
 
     &::before {
       content: '·';
@@ -200,15 +223,39 @@ button {
   }
 
   &--solid {
-    background: #fff;
-    color: $magenta-deep;
-    border-color: #fff;
+    color: #fff;
+    background: linear-gradient(145deg, $coral, $magenta);
+    border-color: transparent;
+
+    i { color: #fff; }
   }
 
   &--warn {
-    background: rgba($plum, 0.45);
-    border-color: rgba(255, 255, 255, 0.22);
+    color: $magenta-deep;
+    background: rgba($yellow, 0.75);
+    border-color: rgba($magenta, 0.18);
+
+    i { color: $magenta-deep; }
   }
+}
+
+.mc-pass-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.15rem;
+  padding: 0.78rem 1.25rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff9a3d, #f47524);
+  color: #fff;
+  font-size: 0.95rem !important;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 14px 24px -16px rgba(244, 117, 36, 0.9);
+}
+
+.mc-pass-bar {
+  display: none;
 }
 
 .mc-jump {
@@ -220,31 +267,31 @@ button {
   button {
     padding: 0.6rem 1.15rem;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba($magenta, 0.22);
+    background: #fff;
     font-size: 0.9rem;
     font-weight: 800;
-    color: #fff;
+    color: $plum;
     cursor: pointer;
     transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
 
     &:first-child {
-      background: #fff;
-      color: $magenta-deep;
-      border-color: #fff;
+      background: linear-gradient(145deg, $coral, $magenta 55%, $magenta-deep);
+      color: #fff;
+      border-color: transparent;
     }
 
     &:hover {
       transform: translateY(-2px);
-      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba($magenta, 0.4);
 
       &:first-child {
-        background: #fff;
+        background: linear-gradient(145deg, $coral, $magenta 55%, $magenta-deep);
       }
     }
 
     &:focus-visible {
-      outline: 3px solid #fff;
+      outline: 3px solid rgba($magenta, 0.45);
       outline-offset: 2px;
     }
   }
@@ -261,7 +308,7 @@ button {
 .mc-hero__float {
   width: 100%;
   border-radius: clamp(1rem, 2vw, 1.6rem);
-  box-shadow: 0 36px 60px -28px rgba($plum, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 28px 46px -24px rgba($plum, 0.4), 0 0 0 1px rgba($magenta, 0.16);
   animation: mc-float 6s ease-in-out infinite;
 }
 
@@ -276,7 +323,7 @@ button {
   font-size: 0.85rem;
   font-weight: 700;
   text-align: center;
-  color: rgba(255, 255, 255, 0.88);
+  color: $muted;
 }
 
 .mc-badge {
@@ -377,8 +424,8 @@ button {
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: $magenta-deep;
-  background: rgba($magenta, 0.1);
+  color: $teal;
+  background: rgba($teal, 0.1);
 }
 
 /* ================================================================ TABS */
@@ -414,7 +461,7 @@ button {
   &.is-active {
     color: #fff;
     border-color: transparent;
-    background: linear-gradient(135deg, $magenta, $magenta-deep 60%, #b3124f);
+    background: linear-gradient(135deg, $magenta, $magenta-deep 60%, #e24f00);
     box-shadow: 0 18px 30px -16px rgba($magenta, 0.9);
 
     .mc-tab__icon {
@@ -440,8 +487,8 @@ button {
   height: 2.5rem;
   border-radius: 0.85rem;
   font-size: 1.15rem;
-  color: $magenta-deep;
-  background: $blush;
+  color: $teal;
+  background: rgba($teal, 0.1);
   transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -474,8 +521,8 @@ button {
   padding: clamp(1rem, 3vw, 1.9rem);
   border-radius: clamp(1.25rem, 2.6vw, 2.2rem);
   background: #fff;
-  border: 1px solid $line;
-  box-shadow: 0 26px 46px -34px rgba($magenta, 0.55);
+  border: 1px solid rgba($plum, 0.08);
+  box-shadow: 0 18px 40px -28px rgba($plum, 0.28);
   animation: mc-panel-in 0.35s ease both;
 
   &:focus-visible {
@@ -503,9 +550,9 @@ button {
     border-radius: 999px;
     font-size: 0.85rem;
     font-weight: 800;
-    color: $magenta-deep;
-    background: $blush;
-    border: 1px solid $line;
+    color: $plum;
+    background: #fff;
+    border: 1px solid rgba($plum, 0.1);
   }
 }
 
@@ -521,7 +568,7 @@ button {
 
   i {
     margin-top: 0.15rem;
-    color: $magenta;
+    color: $teal;
   }
 }
 
@@ -562,18 +609,20 @@ button {
   padding: 1rem 1.15rem;
   min-height: 5.5rem;
   border-radius: 1.2rem;
-  background: linear-gradient(160deg, #fff 0%, $blush 100%);
-  border: 1px solid $line;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: #fff;
+  border: 1px solid rgba($plum, 0.1);
+  box-shadow: 0 10px 22px -18px rgba($plum, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 24px -18px rgba($magenta, 0.8);
+    border-color: rgba($magenta, 0.35);
+    box-shadow: 0 16px 26px -18px rgba($magenta-deep, 0.35);
   }
 
   &--alt {
-    background: linear-gradient(160deg, #fff 0%, #fff7ea 100%);
-    border-color: rgba(#ff7304, 0.25);
+    background: #fffaf3;
+    border-color: rgba($magenta, 0.22);
   }
 }
 
@@ -602,8 +651,8 @@ button {
   flex-shrink: 0;
   padding: 0.4rem 0.85rem;
   border-radius: 1rem;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px $line, 0 10px 18px -14px rgba($magenta, 0.7);
+  background: #fff7ee;
+  box-shadow: inset 0 0 0 1px rgba($magenta, 0.18);
   font-size: 0.8rem;
   font-weight: 800;
   color: $magenta-deep;
@@ -623,8 +672,8 @@ button {
   padding: 0.3rem;
   margin-bottom: 1.1rem;
   border-radius: 999px;
-  background: $blush;
-  border: 1px solid $line;
+  background: #fff;
+  border: 1px solid rgba($plum, 0.1);
 
   &__btn {
     display: inline-flex;
@@ -636,7 +685,7 @@ button {
     background: transparent;
     font-size: 0.9rem;
     font-weight: 800;
-    color: $magenta-deep;
+    color: $plum;
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 
@@ -660,14 +709,25 @@ button {
 }
 
 .mc-package {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  padding: 1.1rem;
+  gap: 0.85rem;
+  padding: 1.15rem 1.1rem 1.15rem;
+  overflow: hidden;
   border-radius: 1.3rem;
-  background: linear-gradient(165deg, #fff 0%, $blush 100%);
-  border: 1px solid $line;
-  box-shadow: 0 18px 30px -26px rgba($magenta, 0.8);
+  background: #fff;
+  border: 1px solid rgba($plum, 0.1);
+  box-shadow: 0 16px 28px -22px rgba($plum, 0.35);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    height: 4px;
+    background: linear-gradient(90deg, $coral, $magenta);
+  }
 
   &__head {
     display: grid;
@@ -694,7 +754,7 @@ button {
     font-weight: 800;
     letter-spacing: 0.06em;
     color: #fff;
-    background: $magenta-deep;
+    background: $teal;
   }
 
   &__price {
@@ -721,10 +781,11 @@ button {
       font-size: 0.92rem;
       font-weight: 700;
       line-height: 1.45;
+      color: $plum;
 
       i {
         margin-top: 0.15rem;
-        color: $magenta;
+        color: $teal;
       }
     }
   }
@@ -832,8 +893,8 @@ button {
   background:
     radial-gradient(60% 80% at 100% 0%, rgba($coral, 0.16), transparent 65%),
     radial-gradient(55% 70% at 0% 100%, rgba($magenta, 0.1), transparent 65%),
-    linear-gradient(170deg, #fff6fa 0%, #ffe9f1 100%);
-  border: 1px solid $line;
+    linear-gradient(170deg, #fff 0%, #fff8ef 100%);
+  border: 1px solid rgba($plum, 0.08);
 }
 
 .mc-priv {
@@ -857,8 +918,8 @@ button {
   padding: 1.25rem 1.2rem 1.2rem;
   border-radius: 1.5rem;
   background: #fff;
-  border: 1px solid $line;
-  box-shadow: 0 26px 40px -30px rgba($magenta, 0.75);
+  border: 1px solid rgba($plum, 0.08);
+  box-shadow: 0 16px 28px -22px rgba($plum, 0.3);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 
   &::before {
@@ -867,7 +928,7 @@ button {
     inset-inline: 0;
     inset-block-start: 0;
     height: 5px;
-    background: linear-gradient(90deg, $coral, $magenta-deep);
+    background: linear-gradient(90deg, #2bb6cf, $teal);
   }
 
   &:hover {
@@ -885,7 +946,7 @@ button {
   border-radius: 1rem;
   font-size: 1.35rem;
   color: #fff;
-  background: linear-gradient(135deg, $coral, $magenta-deep);
+  background: linear-gradient(135deg, #2bb6cf, $teal);
   box-shadow: 0 14px 22px -12px rgba($magenta, 0.9);
 }
 
@@ -932,8 +993,8 @@ button {
   border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 800;
-  color: $magenta-deep;
-  background: $blush;
+  color: $teal;
+  background: rgba($teal, 0.1);
 }
 .mc-fineprint {
   display: flex;
@@ -947,7 +1008,7 @@ button {
   text-align: center;
 
   i {
-    color: $magenta;
+    color: $teal;
   }
 }
 
@@ -970,8 +1031,8 @@ button {
   padding: 1rem 1.1rem 1.1rem;
   border-radius: 1.4rem;
   background: #fff;
-  border: 1px solid $line;
-  box-shadow: 0 20px 32px -28px rgba($magenta, 0.7);
+  border: 1px solid rgba($plum, 0.08);
+  box-shadow: 0 14px 26px -20px rgba($plum, 0.28);
   transition: transform 0.25s ease;
 
   &:hover {
@@ -982,7 +1043,7 @@ button {
     font-family: 'Grandstander', cursive;
     font-size: 1.1rem;
     font-weight: 800;
-    color: $magenta-deep;
+    color: $plum;
   }
 
   &__head {
@@ -1142,7 +1203,7 @@ button {
   padding: 1rem 1.15rem;
   border-radius: 1.3rem;
   color: #fff;
-  background: linear-gradient(135deg, $magenta, $magenta-deep 60%, #b3124f);
+  background: linear-gradient(135deg, $magenta, $magenta-deep 60%, #e24f00);
   box-shadow: 0 20px 34px -22px rgba($magenta, 0.95);
 
   strong {
@@ -1198,7 +1259,7 @@ button {
   padding: 1.15rem 1.3rem;
   border-radius: 1.4rem;
   color: #fff;
-  background: linear-gradient(135deg, $magenta-deep, #b3124f);
+  background: linear-gradient(135deg, $magenta-deep, #e24f00);
   box-shadow: 0 22px 34px -24px rgba($magenta, 0.95);
 
   > i {
@@ -1223,7 +1284,7 @@ button {
   }
 
   &:nth-child(2) {
-    background: linear-gradient(135deg, $plum, #8d1348);
+    background: linear-gradient(135deg, $plum, #243a63);
   }
 }
 
@@ -1260,8 +1321,8 @@ button {
     width: 2.2rem;
     height: 2.2rem;
     border-radius: 0.8rem;
-    color: $magenta-deep;
-    background: $blush;
+    color: $teal;
+    background: rgba($teal, 0.1);
   }
 }
 
@@ -1283,7 +1344,7 @@ button {
     color: $plum;
 
     i {
-      color: $magenta;
+      color: $teal;
     }
   }
 
@@ -1657,5 +1718,29 @@ button {
 
   .mc-section {
     scroll-margin-top: calc(var(--app-header-height, 86px) + 5.5rem);
+  }
+
+  .mc {
+    padding-bottom: 5.5rem;
+  }
+
+  .mc-pass-bar {
+    position: fixed;
+    inset-inline: 0.85rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem 1rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #f47524;
+    font-size: 0.92rem !important;
+    font-weight: 800;
+    text-decoration: none;
+    border: 1px solid rgba(244, 117, 36, 0.18);
+    box-shadow: 0 16px 30px -18px rgba(27, 39, 68, 0.45);
+    backdrop-filter: blur(14px);
   }
 }

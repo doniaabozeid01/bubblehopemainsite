@@ -59,6 +59,8 @@ export class ProductsComponent implements OnDestroy {
   private suppressSpy = false;
   private readonly spyOffset = 145;
   private scrollRaf = 0;
+  private cachedSpyOffset = this.spyOffset;
+  private sectionTops: { key: string; top: number }[] = [];
   /** True while the pointer is over the sidebar, so the spy never scrolls it under the user. */
   private sidebarHovered = false;
   private readonly onScroll = () => {
@@ -77,18 +79,23 @@ export class ProductsComponent implements OnDestroy {
 
   /** Distance from the viewport top to where a section counts as "reached". */
   private getScrollOffset(): number {
+    return this.cachedSpyOffset;
+  }
+
+  private measureScrollOffset(): void {
     const sticky = document.querySelector(
       '.menu-sidebar__sticky'
     ) as HTMLElement | null;
     // Mobile: the search + chips bar is sticky above the content.
     if (sticky && getComputedStyle(sticky).position === 'sticky') {
       const top = parseFloat(getComputedStyle(sticky).top) || 0;
-      return Math.ceil(top + sticky.offsetHeight + 12);
+      this.cachedSpyOffset = Math.ceil(top + sticky.offsetHeight + 12);
+      return;
     }
     // Desktop: the sidebar sits beside the content, only the navbar covers the top.
     const sidebar = document.querySelector('.menu-sidebar') as HTMLElement | null;
     const top = sidebar ? parseFloat(getComputedStyle(sidebar).top) : NaN;
-    return Number.isFinite(top) ? Math.ceil(top + 12) : this.spyOffset;
+    this.cachedSpyOffset = Number.isFinite(top) ? Math.ceil(top + 12) : this.spyOffset;
   }
 
   constructor(
@@ -109,6 +116,8 @@ export class ProductsComponent implements OnDestroy {
     this.ngZone.runOutsideAngular(() => {
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.onResize, { passive: true });
+      this.measureScrollOffset();
+      this.cacheSectionTops();
     });
 
     this.updateSearchPlaceholder();
@@ -160,7 +169,11 @@ export class ProductsComponent implements OnDestroy {
   sidebarMoreAbove = false;
   sidebarMoreBelow = false;
   private sidebarScroller?: HTMLElement;
-  private readonly onResize = () => this.updateSidebarFade(true);
+  private readonly onResize = () => {
+    this.measureScrollOffset();
+    this.cacheSectionTops();
+    this.updateSidebarFade(true);
+  };
 
   @ViewChild('sidebarScroller') set sidebarScrollerRef(ref: ElementRef<HTMLElement> | undefined) {
     this.sidebarScroller = ref?.nativeElement;
@@ -326,7 +339,10 @@ export class ProductsComponent implements OnDestroy {
 
     // Re-sync spy after DOM updates when showing all sections.
     if (this.activeTab === 'all') {
-      setTimeout(() => this.updateSpyFromScroll(), 0);
+      setTimeout(() => {
+        this.cacheSectionTops();
+        this.updateSpyFromScroll();
+      }, 0);
     }
   }
 
@@ -472,26 +488,28 @@ export class ProductsComponent implements OnDestroy {
     }, 700);
   }
 
+  private cacheSectionTops(): void {
+    this.sectionTops = Array.from(
+      document.querySelectorAll<HTMLElement>('.menu-section[data-cat]')
+    ).map((section) => ({
+      key: section.dataset['cat'] || 'all',
+      top: section.getBoundingClientRect().top + window.scrollY,
+    }));
+  }
+
   private updateSpyFromScroll(): void {
     if (this.suppressSpy || this.activeTab !== 'all') return;
 
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>('.menu-section[data-cat]')
-    );
-    if (!sections.length) {
+    if (!this.sectionTops.length) {
       this.setSpyKey('all');
       return;
     }
 
-    const offset = this.getScrollOffset();
+    const line = window.scrollY + this.getScrollOffset();
     let current = 'all';
-    for (const section of sections) {
-      const top = section.getBoundingClientRect().top;
-      if (top - offset <= 8) {
-        current = section.dataset['cat'] || current;
-      } else {
-        break;
-      }
+    for (const section of this.sectionTops) {
+      if (section.top - line <= 8) current = section.key;
+      else break;
     }
 
     this.setSpyKey(current);
