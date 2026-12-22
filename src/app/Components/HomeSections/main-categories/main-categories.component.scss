@@ -78,7 +78,7 @@ $dur: 0.7s;
   gap: 0.6rem;
   container-type: inline-size;
   --open-w: 320px;
-  height: clamp(390px, 33vw, 460px);
+  height: clamp(460px, 40vw, 520px);
 }
 
 .acc__panel {
@@ -183,14 +183,16 @@ $dur: 0.7s;
 }
 
 .acc__strip-name {
-  top: 3.1rem;
-  bottom: 6rem;
-  max-height: calc(100% - 9rem);
+  top: 2.45rem;
+  bottom: auto;
+  /* keep the whole name in the upper band, above the drink */
+  max-height: 11.5rem;
   transform: translateX(-50%) rotate(180deg);
   writing-mode: vertical-rl;
-  font-size: 1.05rem;
+  font-size: 0.94rem !important;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -208,6 +210,15 @@ $dur: 0.7s;
   max-height: 300px;
   padding-inline: 0.2rem;
   pointer-events: none;
+  transition: top $dur $ease, bottom $dur $ease, height $dur $ease;
+}
+
+/* closed strip: the drink sits under the name, never through it */
+.acc__panel:not(.is-active) .acc__media {
+  top: calc(2.45rem + 11.5rem + 0.4rem);
+  bottom: 0.55rem;
+  height: auto;
+  max-height: none;
 }
 
 .acc__img {
@@ -331,7 +342,7 @@ $dur: 0.7s;
 /* narrower laptops/tablets: smaller thumbnails so thin strips are not clipped */
 @media (max-width: 1199.98px) {
   .acc__strip-name {
-    font-size: 0.95rem;
+    font-size: 0.88rem !important;
   }
 }
 
@@ -372,7 +383,11 @@ $dur: 0.7s;
     }
   }
 
-  .acc__media {
+  .acc__media,
+  .acc__panel:not(.is-active) .acc__media {
+    top: auto;
+    bottom: 1.2rem;
+    height: 66%;
     max-height: none;
     padding-inline: 1.1rem;
   }
