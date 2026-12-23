@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import * as QRCode from 'qrcode';
@@ -29,7 +29,7 @@ type BenefitsPane = 'daily' | 'package' | 'week';
   templateUrl: './morning-club-pass.component.html',
   styleUrls: ['./morning-club-pass.component.scss'],
 })
-export class MorningClubPassComponent implements OnInit, OnDestroy {
+export class MorningClubPassComponent implements OnInit, AfterViewChecked, OnDestroy {
   trackByIndex = (index: number): number => index;
 
   readonly statusLabel = STATUS_LABEL;
@@ -41,6 +41,9 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
   benefitsPane: BenefitsPane = 'daily';
 
   @ViewChild('guestForm') guestForm?: ElementRef<HTMLElement>;
+  @ViewChild('entrySeg') entrySeg?: ElementRef<HTMLElement>;
+  @ViewChild('dock') dock?: ElementRef<HTMLElement>;
+  @ViewChild('benefitsSeg') benefitsSeg?: ElementRef<HTMLElement>;
 
   booting = true;
   busy = false;
@@ -101,8 +104,49 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
     void this.boot();
   }
 
+  ngAfterViewChecked(): void {
+    if (!this.isBrowser || this.booting) return;
+    if (this.session) {
+      this.entryThumbReady = false;
+      if (this.needsSubscribe) {
+        this.dockThumbReady = false;
+        this.benefitsThumbReady = false;
+        return;
+      }
+      if (!this.dockThumbReady && this.dock) {
+        this.dockThumbReady = true;
+        this.placeDockThumb(false);
+      }
+      if (this.memberTab === 'benefits' && this.benefitsSeg) {
+        if (!this.benefitsThumbReady) {
+          this.benefitsThumbReady = true;
+          this.placeBenefitsThumb(false);
+        }
+      } else {
+        this.benefitsThumbReady = false;
+      }
+      return;
+    }
+    this.dockThumbReady = false;
+    this.benefitsThumbReady = false;
+    if (!this.entryThumbReady && this.entrySeg) {
+      this.entryThumbReady = true;
+      this.placeEntryThumb(false);
+    }
+  }
+
   ngOnDestroy(): void {
+    this.entryThumbAnim?.cancel();
+    this.dockThumbAnim?.cancel();
+    this.benefitsThumbAnim?.cancel();
     this.unlockScroll();
+  }
+
+  @HostListener('window:resize')
+  onEntrySegResize(): void {
+    this.placeEntryThumb(false);
+    this.placeDockThumb(false);
+    this.placeBenefitsThumb(false);
   }
 
   @HostListener('document:keydown.escape')
@@ -344,11 +388,18 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
 
   get progress(): number {
     const sub = this.session?.subscription;
-    if (!sub?.startDate || !sub.endDate) return 0;
-    const start = Date.parse(sub.startDate);
-    const end = Date.parse(sub.endDate);
-    if (!(end > start)) return 0;
-    return Math.min(100, Math.max(0, ((Date.now() - start) / (end - start)) * 100));
+    if (!sub) return 0;
+    if (sub.startDate && sub.endDate) {
+      const start = Date.parse(sub.startDate);
+      const end = Date.parse(sub.endDate);
+      if (end > start) {
+        return Math.min(100, Math.max(0, ((end - Date.now()) / (end - start)) * 100));
+      }
+    }
+    if (sub.remainingDays != null && this.planDays > 0) {
+      return Math.min(100, Math.max(0, (sub.remainingDays / this.planDays) * 100));
+    }
+    return 0;
   }
 
   get usageCount(): number {
@@ -386,10 +437,89 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
     }
   }
 
+  entrySegDir: 'to-join' | 'to-login' | '' = '';
+  private entryThumbReady = false;
+  private entryThumbAnim?: Animation;
+  private dockThumbReady = false;
+  private dockThumbAnim?: Animation;
+  private benefitsThumbReady = false;
+  private benefitsThumbAnim?: Animation;
+
   setTab(tab: EntryTab): void {
+    const changed = tab !== this.entryTab;
+    if (changed) {
+      this.entrySegDir = tab === 'join' ? 'to-join' : 'to-login';
+    }
     this.entryTab = tab;
     this.error = '';
     this.notice = '';
+    this.cdr.detectChanges();
+    this.placeEntryThumb(changed);
+  }
+
+  private placeEntryThumb(animate: boolean): void {
+    if (!this.isBrowser || window.innerWidth > 768) return;
+    const root = this.entrySeg?.nativeElement;
+    const thumb = root?.querySelector<HTMLElement>('.mcp-entry-seg__thumb');
+    const active = root?.querySelector<HTMLElement>('button.is-on');
+    if (!root || !thumb || !active) return;
+
+    const styles = getComputedStyle(root);
+    const padL = parseFloat(styles.paddingLeft) || 0;
+    const padR = parseFloat(styles.paddingRight) || 0;
+    const padT = parseFloat(styles.paddingTop) || 0;
+    const padB = parseFloat(styles.paddingBottom) || 0;
+    const width = (root.clientWidth - padL - padR) / 2;
+    const height = root.clientHeight - padT - padB;
+    const rootBox = root.getBoundingClientRect();
+    const btnBox = active.getBoundingClientRect();
+    const onLeft = btnBox.left + btnBox.width / 2 < rootBox.left + rootBox.width / 2;
+    const left = onLeft ? padL : padL + width;
+    const top = padT;
+    const minLeft = padL;
+    const maxRight = root.clientWidth - padR;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const current = thumb.getBoundingClientRect();
+    const fromLeft = current.left - rootBox.left - root.clientLeft;
+    const fromWidth = current.width;
+
+    thumb.style.top = `${top}px`;
+    thumb.style.height = `${height}px`;
+    thumb.style.borderRadius = `${height / 2}px`;
+    thumb.style.right = 'auto';
+    thumb.style.bottom = 'auto';
+
+    const settle = () => {
+      thumb.style.left = `${left}px`;
+      thumb.style.width = `${width}px`;
+    };
+
+    if (!animate || reduce || fromWidth < 8 || Math.abs(fromLeft - left) < 1) {
+      this.entryThumbAnim?.cancel();
+      thumb.getAnimations().forEach((anim) => anim.cancel());
+      settle();
+      return;
+    }
+
+    const movingLeft = left < fromLeft;
+    const stretchLeft = Math.max(minLeft, movingLeft ? left : fromLeft);
+    const stretchRight = Math.min(maxRight, movingLeft ? fromLeft + fromWidth : left + width);
+    const stretchWidth = Math.max(width, stretchRight - stretchLeft);
+
+    this.entryThumbAnim?.cancel();
+    this.entryThumbAnim = thumb.animate(
+      [
+        { left: `${fromLeft}px`, width: `${fromWidth}px` },
+        { left: `${stretchLeft}px`, width: `${stretchWidth}px`, offset: 0.42 },
+        { left: `${left}px`, width: `${width}px` },
+      ],
+      { duration: 380, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)', fill: 'forwards' }
+    );
+    this.entryThumbAnim.onfinish = () => {
+      settle();
+      this.entryThumbAnim?.cancel();
+      this.entryThumbAnim = undefined;
+    };
   }
 
   async login(): Promise<void> {
@@ -635,8 +765,70 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
   }
 
   setBenefitsPane(pane: BenefitsPane): void {
+    const changed = pane !== this.benefitsPane;
     this.benefitsPane = pane;
     this.cdr.detectChanges();
+    this.placeBenefitsThumb(changed);
+  }
+
+  private placeBenefitsThumb(animate: boolean): void {
+    if (!this.isBrowser || window.innerWidth > 768) return;
+    const root = this.benefitsSeg?.nativeElement;
+    const thumb = root?.querySelector<HTMLElement>('.mcp-benefit-seg__thumb');
+    const active = root?.querySelector<HTMLElement>('button.is-on');
+    if (!root || !thumb || !active) return;
+
+    const rootBox = root.getBoundingClientRect();
+    const btnBox = active.getBoundingClientRect();
+    const left = btnBox.left - rootBox.left - root.clientLeft;
+    const top = btnBox.top - rootBox.top - root.clientTop;
+    const width = btnBox.width;
+    const height = btnBox.height;
+    const styles = getComputedStyle(root);
+    const minLeft = parseFloat(styles.paddingLeft) || 0;
+    const maxRight = root.clientWidth - (parseFloat(styles.paddingRight) || 0);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const current = thumb.getBoundingClientRect();
+    const fromLeft = current.left - rootBox.left - root.clientLeft;
+    const fromWidth = current.width;
+
+    thumb.style.top = `${top}px`;
+    thumb.style.height = `${height}px`;
+    thumb.style.borderRadius = '12px';
+    thumb.style.right = 'auto';
+    thumb.style.bottom = 'auto';
+
+    const settle = () => {
+      thumb.style.left = `${left}px`;
+      thumb.style.width = `${width}px`;
+    };
+
+    if (!animate || reduce || fromWidth < 8 || (Math.abs(fromLeft - left) < 1 && Math.abs(fromWidth - width) < 1)) {
+      this.benefitsThumbAnim?.cancel();
+      thumb.getAnimations().forEach((anim) => anim.cancel());
+      settle();
+      return;
+    }
+
+    const movingLeft = left < fromLeft;
+    const stretchLeft = Math.max(minLeft, movingLeft ? left : fromLeft);
+    const stretchRight = Math.min(maxRight, movingLeft ? fromLeft + fromWidth : left + width);
+    const stretchWidth = Math.max(width, fromWidth, stretchRight - stretchLeft);
+
+    this.benefitsThumbAnim?.cancel();
+    this.benefitsThumbAnim = thumb.animate(
+      [
+        { left: `${fromLeft}px`, width: `${fromWidth}px` },
+        { left: `${stretchLeft}px`, width: `${stretchWidth}px`, offset: 0.42 },
+        { left: `${left}px`, width: `${width}px` },
+      ],
+      { duration: 380, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)', fill: 'forwards' }
+    );
+    this.benefitsThumbAnim.onfinish = () => {
+      settle();
+      this.benefitsThumbAnim?.cancel();
+      this.benefitsThumbAnim = undefined;
+    };
   }
 
   openDockQr(): void {
@@ -655,8 +847,70 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
   }
 
   setMemberTab(tab: MemberTab): void {
+    const changed = tab !== this.memberTab;
     this.memberTab = tab;
     this.cdr.detectChanges();
+    this.placeDockThumb(changed);
+  }
+
+  private placeDockThumb(animate: boolean): void {
+    if (!this.isBrowser || window.innerWidth > 768) return;
+    const root = this.dock?.nativeElement;
+    const thumb = root?.querySelector<HTMLElement>('.mcp-dock__thumb');
+    const active = root?.querySelector<HTMLElement>('button.is-on');
+    if (!root || !thumb || !active) return;
+
+    const rootBox = root.getBoundingClientRect();
+    const btnBox = active.getBoundingClientRect();
+    const left = btnBox.left - rootBox.left - root.clientLeft;
+    const top = btnBox.top - rootBox.top - root.clientTop;
+    const width = btnBox.width;
+    const height = btnBox.height;
+    const styles = getComputedStyle(root);
+    const minLeft = parseFloat(styles.paddingLeft) || 0;
+    const maxRight = root.clientWidth - (parseFloat(styles.paddingRight) || 0);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const current = thumb.getBoundingClientRect();
+    const fromLeft = current.left - rootBox.left - root.clientLeft;
+    const fromWidth = current.width;
+
+    thumb.style.top = `${top}px`;
+    thumb.style.height = `${height}px`;
+    thumb.style.borderRadius = `${height / 2}px`;
+    thumb.style.right = 'auto';
+    thumb.style.bottom = 'auto';
+
+    const settle = () => {
+      thumb.style.left = `${left}px`;
+      thumb.style.width = `${width}px`;
+    };
+
+    if (!animate || reduce || fromWidth < 8 || (Math.abs(fromLeft - left) < 1 && Math.abs(fromWidth - width) < 1)) {
+      this.dockThumbAnim?.cancel();
+      thumb.getAnimations().forEach((anim) => anim.cancel());
+      settle();
+      return;
+    }
+
+    const movingLeft = left < fromLeft;
+    const stretchLeft = Math.max(minLeft, movingLeft ? left : fromLeft);
+    const stretchRight = Math.min(maxRight, movingLeft ? fromLeft + fromWidth : left + width);
+    const stretchWidth = Math.max(width, fromWidth, stretchRight - stretchLeft);
+
+    this.dockThumbAnim?.cancel();
+    this.dockThumbAnim = thumb.animate(
+      [
+        { left: `${fromLeft}px`, width: `${fromWidth}px` },
+        { left: `${stretchLeft}px`, width: `${stretchWidth}px`, offset: 0.42 },
+        { left: `${left}px`, width: `${width}px` },
+      ],
+      { duration: 380, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)', fill: 'forwards' }
+    );
+    this.dockThumbAnim.onfinish = () => {
+      settle();
+      this.dockThumbAnim?.cancel();
+      this.dockThumbAnim = undefined;
+    };
   }
 
   openBenefitsTab(): void {

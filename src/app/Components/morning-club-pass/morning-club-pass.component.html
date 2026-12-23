@@ -149,9 +149,15 @@
         </aside>
 
         <section class="mcp-glass" #guestForm>
-          <div class="mcp-seg" role="tablist">
-            <button type="button" role="tab" [class.is-on]="entryTab === 'login'" (click)="setTab('login')">دخول عضو</button>
-            <button type="button" role="tab" [class.is-on]="entryTab === 'join'" (click)="setTab('join')">طلب اشتراك جديد</button>
+          <div
+            #entrySeg
+            class="mcp-seg mcp-entry-seg"
+            role="tablist"
+            [class.is-join]="entryTab === 'join'"
+          >
+            <span class="mcp-entry-seg__thumb" aria-hidden="true"></span>
+            <button type="button" role="tab" [class.is-on]="entryTab === 'login'" [attr.aria-selected]="entryTab === 'login'" (click)="setTab('login')">دخول عضو</button>
+            <button type="button" role="tab" [class.is-on]="entryTab === 'join'" [attr.aria-selected]="entryTab === 'join'" (click)="setTab('join')">طلب اشتراك جديد</button>
           </div>
 
           <form *ngIf="entryTab === 'login'" class="mcp-form" (ngSubmit)="login()">
@@ -565,7 +571,8 @@
           </button>
         </article>
 
-        <div class="mcp-seg" role="tablist" aria-label="تصفية مزايا اليوم">
+        <div #benefitsSeg class="mcp-seg mcp-benefit-seg" role="tablist" aria-label="تصفية مزايا اليوم">
+          <span class="mcp-benefit-seg__thumb" aria-hidden="true"></span>
           <button type="button" role="tab" [class.is-on]="benefitsPane === 'daily'" [attr.aria-selected]="benefitsPane === 'daily'" (click)="setBenefitsPane('daily')">مزايا يومية</button>
           <button type="button" role="tab" [class.is-on]="benefitsPane === 'package'" [attr.aria-selected]="benefitsPane === 'package'" (click)="setBenefitsPane('package')">عروض الباقة</button>
           <button type="button" role="tab" [class.is-on]="benefitsPane === 'week'" [attr.aria-selected]="benefitsPane === 'week'" (click)="setBenefitsPane('week')">باقي الأسبوع</button>
@@ -830,7 +837,8 @@
   </main>
 
   <nav class="mcp-tabs" *ngIf="session && !needsSubscribe" [class.is-qr]="qrOpen" aria-label="عضوية Morning Club">
-    <div class="mcp-dock">
+    <div #dock class="mcp-dock">
+      <span class="mcp-dock__thumb" aria-hidden="true"></span>
       <button type="button" [class.is-on]="memberTab === 'card'" (click)="setMemberTab('card')">
         <i class="bi bi-credit-card-2-front"></i><span>كارتي</span>
       </button>
