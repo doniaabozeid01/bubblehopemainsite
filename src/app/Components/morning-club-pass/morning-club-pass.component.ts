@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import * as QRCode from 'qrcode';
@@ -22,6 +22,7 @@ import {
 
 type EntryTab = 'login' | 'join';
 type MemberTab = 'card' | 'benefits' | 'usage' | 'account';
+type BenefitsPane = 'daily' | 'package' | 'week';
 
 @Component({
   selector: 'app-morning-club-pass',
@@ -35,6 +36,9 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
   readonly whatsappUrl = MORNING_CLUB_PASS.whatsappUrl;
   readonly today = LOYA_WEEK[new Date().getDay()];
   readonly weekday = new Date().getDay();
+  readonly weekDays = LOYA_WEEK;
+  selectedDayId: (typeof LOYA_WEEK)[number]['id'] = LOYA_WEEK[(new Date().getDay() + 1) % 7].id;
+  benefitsPane: BenefitsPane = 'daily';
 
   @ViewChild('guestForm') guestForm?: ElementRef<HTMLElement>;
 
@@ -66,6 +70,8 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
   qrOpen = false;
   qrImage = '';
   copied = false;
+  copiedOrder = false;
+  copiedPhone = false;
   sheetStartY = 0;
 
   drawerOpen = false;
@@ -81,6 +87,7 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
     private tokens: TokenService,
     private auth: AuthService,
     private router: Router,
+    private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -105,6 +112,93 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
 
   get previewName(): string {
     return this.joinName.trim() || 'اسمك هنا';
+  }
+
+  get memberShortName(): string {
+    const name = this.session?.user.fullName?.trim() || this.session?.card?.holderName?.trim() || '';
+    if (!name) return 'عضو';
+    const parts = name.split(/\s+/);
+    return parts.length > 1 ? `${parts[0]} ${parts[1].charAt(0)}.` : parts[0];
+  }
+
+  get memberFirstName(): string {
+    const name = this.session?.user.fullName?.trim() || this.session?.card?.holderName?.trim() || '';
+    return name.split(/\s+/)[0] || 'عضو';
+  }
+
+  get memberFirstLetter(): string {
+    return (this.memberFirstName || 'ع').charAt(0);
+  }
+
+  get cardCodeLabel(): string {
+    return (this.session?.card?.number || '').replace(/\s*-\s*/g, ' - ');
+  }
+
+  get todayGlanceOffer(): MemberBenefit | null {
+    return this.todayOffers[0] ?? null;
+  }
+
+  get todayGlanceValue(): string {
+    const offer = this.todayGlanceOffer;
+    const value = offer ? this.benefitValue(offer) : '';
+    return value ? `${value} • ${this.today.day.ar}` : this.today.day.ar;
+  }
+
+  get todayGlanceName(): string {
+    return this.todayGlanceOffer ? this.offerTitle(this.todayGlanceOffer) : this.today.offer.ar;
+  }
+
+  get daysBalanceLabel(): string {
+    if (this.daysLeft != null) return `${this.daysLeft} يوم`;
+    return `${this.planDays} يوم`;
+  }
+
+  get daysRenewalLabel(): string {
+    if (this.pendingWithoutDates || this.isPending) return 'تبدأ بعد التفعيل في الفرع';
+    const end = this.session?.subscription?.endDate;
+    return end ? `حتى ${this.formatDate(end)}` : 'سارية';
+  }
+
+  get glanceBranches(): string[] {
+    const branches = this.session?.branches ?? [];
+    return branches.length ? branches : ['حدائق أكتوبر', 'Fuel Up 2'];
+  }
+
+  get memberInitials(): string {
+    const name = this.session?.user.fullName?.trim() || this.session?.card?.holderName?.trim() || '';
+    const parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+    return (parts[0] || 'ع').slice(0, 2);
+  }
+
+  get selectedWeekDay() {
+    return this.weekDays.find((day) => day.id === this.selectedDayId) ?? this.today;
+  }
+
+  get selectedWeekOffer(): MemberBenefit | null {
+    const day = this.selectedWeekDay.day.ar;
+    return this.memberWeekOffers.find((offer) => this.sameWeekDay(this.offerDay(offer), day)) ?? null;
+  }
+
+  get orderId(): string {
+    const sub = this.session?.subscription;
+    if (!sub) return '';
+    if (sub.reference) return String(sub.reference);
+    return sub.id != null ? String(sub.id) : '';
+  }
+
+  get isPending(): boolean {
+    return this.session?.subscription?.status === 'pending';
+  }
+
+  get pendingWithoutDates(): boolean {
+    const sub = this.session?.subscription;
+    return sub?.status === 'pending' && !sub.startDate && !sub.endDate;
+  }
+
+  get memberBranches(): string {
+    const branches = this.session?.branches ?? [];
+    return branches.length ? branches.join(' · ') : 'حدائق أكتوبر · Fuel Up 2';
   }
 
   get planDays(): number {
@@ -216,7 +310,28 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
   }
 
   get todayOffers(): MemberBenefit[] {
-    return this.offers.filter(o => offerOnWeekday(o.daysOfWeek, this.weekday));
+    return this.offers.filter((o) => this.isTodayOffer(o));
+  }
+
+  get memberWeekOffers(): MemberBenefit[] {
+    return this.offers.filter((o) => !!this.offerDay(o) || (o.daysOfWeek != null && o.daysOfWeek !== 0));
+  }
+
+  get memberPackageOffers(): MemberBenefit[] {
+    return this.offers.filter((o) => !this.offerDay(o) && (o.daysOfWeek == null || o.daysOfWeek === 0));
+  }
+
+  get memberWeekOffersOrdered(): MemberBenefit[] {
+    const order = ['السبت', 'الأحد', 'الاثنين', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+    return [...this.memberWeekOffers].sort((a, b) => {
+      const ai = order.indexOf(this.offerDay(a));
+      const bi = order.indexOf(this.offerDay(b));
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+  }
+
+  offerIsToday(b: MemberBenefit): boolean {
+    return this.isTodayOffer(b);
   }
 
   get daysLeft(): number | null {
@@ -384,10 +499,12 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
     if (card?.qrImage) {
       this.qrImage = card.qrImage;
       this.qrOpen = true;
+      this.cdr.detectChanges();
       return;
     }
     if (!value) {
       this.error = 'رقم الكارت لسه مش ظاهر.';
+      this.cdr.detectChanges();
       return;
     }
     this.qrImage = await QRCode.toDataURL(value, {
@@ -396,6 +513,12 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
       color: { dark: '#1b2744', light: '#ffffff' },
     });
     this.qrOpen = true;
+    this.cdr.detectChanges();
+  }
+
+  closeQr(): void {
+    this.qrOpen = false;
+    this.cdr.detectChanges();
   }
 
   onSheetStart(event: TouchEvent): void {
@@ -404,7 +527,7 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
 
   onSheetEnd(event: TouchEvent): void {
     const endY = event.changedTouches[0]?.clientY ?? this.sheetStartY;
-    if (endY - this.sheetStartY > 70) this.qrOpen = false;
+    if (endY - this.sheetStartY > 70) this.closeQr();
   }
 
   toggleDrawer(): void {
@@ -482,12 +605,83 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
     }
   }
 
+  async copyOrder(): Promise<void> {
+    const id = this.orderId;
+    if (!id || !this.isBrowser) return;
+    try {
+      await navigator.clipboard.writeText(id);
+      this.copiedOrder = true;
+      setTimeout(() => (this.copiedOrder = false), 1400);
+    } catch {
+      this.error = 'النسخ مش متاح على المتصفح ده.';
+    }
+  }
+
+  async copyPhone(): Promise<void> {
+    const phone = this.session?.user.phoneNumber;
+    if (!phone || !this.isBrowser) return;
+    try {
+      await navigator.clipboard.writeText(phone);
+      this.copiedPhone = true;
+      setTimeout(() => (this.copiedPhone = false), 1400);
+    } catch {
+      this.error = 'النسخ مش متاح على المتصفح ده.';
+    }
+  }
+
+  selectWeekDay(id: (typeof LOYA_WEEK)[number]['id']): void {
+    this.selectedDayId = id;
+    this.cdr.detectChanges();
+  }
+
+  setBenefitsPane(pane: BenefitsPane): void {
+    this.benefitsPane = pane;
+    this.cdr.detectChanges();
+  }
+
+  openDockQr(): void {
+    if (this.isPending) {
+      this.setMemberTab('card');
+      return;
+    }
+    void this.openQr();
+  }
+
+  private sameWeekDay(a: string, b: string): boolean {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const monday = (value: string) => value === 'الاثنين' || value === 'الإثنين';
+    return monday(a) && monday(b);
+  }
+
+  setMemberTab(tab: MemberTab): void {
+    this.memberTab = tab;
+    this.cdr.detectChanges();
+  }
+
+  openBenefitsTab(): void {
+    this.setMemberTab('benefits');
+  }
+
   private static readonly WEEKDAYS = ['السبت', 'الأحد', 'الاثنين', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 
   /** "الأحد – خصم 25% على القهوة" → "الأحد"; names without a leading weekday give ''. */
   offerDay(b: MemberBenefit): string {
     const [head, ...rest] = (b.name || '').split(/\s+[–-]\s+/);
     return rest.length && MorningClubPassComponent.WEEKDAYS.includes(head.trim()) ? head.trim() : '';
+  }
+
+  private isTodayOffer(b: MemberBenefit): boolean {
+    if (b.daysOfWeek != null && b.daysOfWeek !== 0) {
+      return offerOnWeekday(b.daysOfWeek, this.weekday);
+    }
+    const day = this.offerDay(b);
+    if (!day) return false;
+    const today = this.today.day.ar;
+    if (day === today) return true;
+    const monday = day === 'الاثنين' || day === 'الإثنين';
+    const todayMonday = today === 'الاثنين' || today === 'الإثنين';
+    return monday && todayMonday;
   }
 
   /** The offer name without its leading weekday. */
@@ -530,7 +724,11 @@ export class MorningClubPassComponent implements OnInit, OnDestroy {
 
   /** Deal text without the figure the row already shows ("خصم 25% على القهوة" → "خصم على القهوة"). */
   dealText(b: MemberBenefit): string {
-    return this.offerTitle(b).replace(/\s*\d+\s*%/, '').replace(/\s{2,}/g, ' ').trim() || this.offerTitle(b);
+    return this.offerTitle(b)
+      .replace(/\s*\d+\s*%/, '')
+      .replace(/\s*بـ?\s*\d+\s*ج(?:\.م)?/, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim() || this.offerTitle(b);
   }
 
   /** Index of the first offer that is not tied to a weekday (packages, add-ons). */

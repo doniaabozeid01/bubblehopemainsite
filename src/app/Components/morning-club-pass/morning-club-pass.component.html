@@ -1,9 +1,16 @@
 <div class="mcp" dir="rtl" [class.mcp--guest]="!session && !booting">
-  <header class="mcp-head" [class.mcp-head--guest]="!session">
+  <header class="mcp-head" [class.mcp-head--guest]="!session" [class.mcp-head--member]="!!session">
     <div class="mcp-brand">
       <img loading="lazy" decoding="async" src="assets/Group 73.png" alt="Bubble Hope" width="92" height="54" />
       <span>Bubble Hope × Loya</span>
       <em>MORNING CLUB</em>
+      <b
+        class="mcp-head__live mcp-only-mobile"
+        *ngIf="session && !needsSubscribe"
+        [class.is-on]="session.subscription?.status === 'active'"
+      >
+        <i aria-hidden="true"></i>{{ statusLabel[session.subscription?.status || 'unknown'] }}
+      </b>
     </div>
 
     <div class="mcp-head__actions" *ngIf="!session">
@@ -18,6 +25,46 @@
     </div>
 
     <button *ngIf="session" type="button" class="mcp-head__btn" (click)="logout()">خروج</button>
+    <button
+      *ngIf="session"
+      type="button"
+      class="mcp-head__hello mcp-only-mobile"
+      (click)="goDetails()"
+    >
+      <span class="mcp-head__avatar" aria-hidden="true">{{ memberFirstLetter }}</span>
+      {{ memberFirstName }}
+    </button>
+  </header>
+
+  <header class="mcp-desk-nav" *ngIf="session">
+    <div class="mcp-desk-nav__inner">
+      <div class="mcp-desk-nav__brand">
+        <img loading="eager" decoding="async" src="assets/Group 73.png" alt="Bubble Hope" width="92" height="54" />
+        <span>Bubble Hope × Loya</span>
+        <em>Morning Club</em>
+      </div>
+
+      <nav class="mcp-desk-nav__pills" *ngIf="!needsSubscribe" aria-label="عضوية Morning Club">
+        <button type="button" [class.is-on]="memberTab === 'card'" (click)="setMemberTab('card')">
+          <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>كارتي
+        </button>
+        <button type="button" [class.is-on]="memberTab === 'benefits'" (click)="setMemberTab('benefits')">
+          <i class="bi bi-stars" aria-hidden="true"></i>مزايا اليوم
+        </button>
+        <button type="button" [class.is-on]="memberTab === 'usage'" (click)="setMemberTab('usage')">
+          <i class="bi bi-clock-history" aria-hidden="true"></i>استهلاكي
+        </button>
+        <button type="button" [class.is-on]="memberTab === 'account'" (click)="setMemberTab('account')">
+          <i class="bi bi-person" aria-hidden="true"></i>حسابي
+        </button>
+      </nav>
+
+      <div class="mcp-desk-nav__user">
+        <span class="mcp-desk-nav__name">{{ memberShortName }}</span>
+        <a routerLink="/morning-club">العروض الكاملة</a>
+        <button type="button" (click)="logout()">تسجيل الخروج</button>
+      </div>
+    </div>
   </header>
 
   <main class="mcp-main" [class.mcp-main--member]="!!session" [class.mcp-main--guest]="!session && !booting">
@@ -245,8 +292,14 @@
     </ng-container>
 
     <ng-container *ngIf="!booting && session as member">
-      <p class="mcp-error" *ngIf="error">{{ error }}</p>
-      <p class="mcp-notice" *ngIf="notice">{{ notice }}</p>
+      <div class="mcp-alerts mcp-only-mobile">
+        <p class="mcp-error" *ngIf="error">{{ error }}</p>
+        <p class="mcp-notice" *ngIf="notice">{{ notice }}</p>
+      </div>
+      <div class="mcp-alerts mcp-only-desk" *ngIf="error || notice">
+        <p class="mcp-alert mcp-alert--error" *ngIf="error">{{ error }}</p>
+        <p class="mcp-alert mcp-alert--notice" *ngIf="notice">{{ notice }}</p>
+      </div>
 
       <section class="mcp-pane" *ngIf="needsSubscribe">
         <h1>حسابك جاهز</h1>
@@ -254,26 +307,45 @@
         <button class="mcp-btn mcp-btn--primary" type="button" [disabled]="busy" (click)="subscribeNow()">اطلب الاشتراك</button>
       </section>
 
-      <section class="mcp-pane" *ngIf="!needsSubscribe && memberTab === 'card'">
-        <article class="mcp-card">
-          <div class="mcp-card__top">
-            <span>Loya × Bubble Hope</span>
-            <b class="mcp-card__status">{{ statusLabel[member.subscription?.status || 'unknown'] }}</b>
+      <section class="mcp-pane mcp-m-card mcp-only-mobile" *ngIf="!needsSubscribe && memberTab === 'card'">
+        <article class="mcp-wallet">
+          <span class="mcp-wallet__glow" aria-hidden="true"></span>
+          <span class="mcp-wallet__shine" aria-hidden="true"></span>
+          <span class="mcp-wallet__mark" aria-hidden="true">Loya</span>
+
+          <div class="mcp-wallet__top">
+            <div class="mcp-wallet__logos" dir="ltr">
+              <img loading="lazy" decoding="async" src="assets/images/loya-logo-white.png" alt="Loya" width="72" height="28" />
+              <img loading="lazy" decoding="async" src="assets/Group 73.png" alt="Bubble Hope" width="36" height="22" />
+            </div>
+            <b class="mcp-wallet__status" [class.is-on]="member.subscription?.status === 'active'">
+              • {{ statusLabel[member.subscription?.status || 'unknown'] }}
+            </b>
           </div>
-          <h1>{{ member.user.fullName || member.card?.holderName || 'عضو Morning Club' }}</h1>
-          <p class="mcp-card__plan">{{ member.subscription?.planName || plan?.nameAr || 'Morning Club' }}</p>
-          <div class="mcp-card__code" *ngIf="member.card?.number">
-            <code>{{ member.card?.number }}</code>
-            <button type="button" (click)="copyCode()">{{ copied ? 'اتنسخ' : 'نسخ' }}</button>
+
+          <div class="mcp-wallet__who">
+            <h1>{{ member.user.fullName || member.card?.holderName || 'عضو Morning Club' }}</h1>
+            <p>نادي الصباح — بابل هوب</p>
           </div>
-          <div class="mcp-card__dates">
-            <span>من {{ formatDate(member.subscription?.startDate) }}</span>
-            <span>إلى {{ formatDate(member.subscription?.endDate) }}</span>
+
+          <div class="mcp-wallet__code" *ngIf="member.card?.number">
+            <code dir="ltr">{{ cardCodeLabel }}</code>
+            <button type="button" (click)="copyCode()" [attr.aria-label]="copied ? 'اتنسخ' : 'نسخ رقم الكارت'">
+              <i class="bi" [ngClass]="copied ? 'bi-check2' : 'bi-copy'" aria-hidden="true"></i>
+            </button>
           </div>
-          <div class="mcp-card__bar" *ngIf="daysLeft != null">
-            <i [style.width.%]="progress"></i>
+
+          <p class="mcp-wallet__wait" *ngIf="pendingWithoutDates">تبدأ صلاحية الـ 30 يوم فور التفعيل في الفرع</p>
+          <div class="mcp-wallet__foot" *ngIf="!pendingWithoutDates">
+            <div class="mcp-wallet__dates">
+              <span>من {{ formatDate(member.subscription?.startDate) }}</span>
+              <span>إلى {{ formatDate(member.subscription?.endDate) }}</span>
+            </div>
+            <div class="mcp-wallet__bar" *ngIf="daysLeft != null">
+              <i [style.width.%]="progress"></i>
+            </div>
+            <p *ngIf="daysLeft != null">متبقي {{ daysLeft }} يوم</p>
           </div>
-          <p class="mcp-card__left" *ngIf="daysLeft != null">متبقي {{ daysLeft }} يوم</p>
         </article>
 
         <div class="mcp-pending" *ngIf="member.subscription?.status === 'pending'">
@@ -284,56 +356,289 @@
         </div>
 
         <button
-          class="mcp-btn mcp-btn--primary mcp-qrbtn"
+          class="mcp-wallet-qr"
           type="button"
           *ngIf="member.card?.number || member.card?.qrValue || member.card?.qrImage"
           (click)="openQr()"
         >
+          <i class="bi bi-qr-code" aria-hidden="true"></i>
           إظهار QR للكاشير
         </button>
-      </section>
 
-      <section class="mcp-pane" *ngIf="!needsSubscribe && memberTab === 'benefits'">
-        <article class="mcp-today">
-          <small>عروض ومزايا النهاردة · {{ today.day.ar }}</small>
-          <h1>{{ todayOffers.length ? todayOffers[0].name : today.offer.ar }}</h1>
-          <p *ngIf="todayOffers.length && todayOffers[0].description">{{ todayOffers[0].description }}</p>
-        </article>
-
-        <div class="mcp-bento">
-          <article class="mcp-benefit" *ngFor="let b of todayOffers; trackBy: trackByIndex">
-            <b>{{ benefitValue(b) }}</b>
-            <h2>{{ b.name }}</h2>
-            <p *ngIf="b.category">{{ b.category }}</p>
-            <span class="mcp-avail" *ngIf="availabilityLabel(b) as label">
-              <i *ngIf="b.available === true"></i>{{ label }}
-            </span>
-            <span class="mcp-limit" *ngIf="b.unlimited">استخدام غير محدود</span>
-            <div class="mcp-meter" *ngIf="!b.unlimited && b.limit != null">
-              <span>{{ b.remaining ?? 0 }} من {{ b.limit }}</span>
-              <i><em [style.width.%]="b.limit ? ((b.remaining ?? 0) / b.limit) * 100 : 0"></em></i>
-            </div>
-            <small *ngIf="b.nextAvailableAt">التجديد: {{ formatDate(b.nextAvailableAt) }}</small>
+        <div class="mcp-glance">
+          <button type="button" class="mcp-glance__tile mcp-glance__tile--bh" (click)="setMemberTab('benefits')">
+            <small>عرض النهاردة</small>
+            <b>{{ todayGlanceValue }}</b>
+            <strong>{{ todayGlanceName }}</strong>
+          </button>
+          <article class="mcp-glance__tile mcp-glance__tile--loya">
+            <small>رصيد الأيام</small>
+            <b>{{ daysBalanceLabel }}</b>
+            <strong>{{ daysRenewalLabel }}</strong>
           </article>
+        </div>
 
-          <article class="mcp-benefit" *ngFor="let b of benefits; trackBy: trackByIndex">
-            <b>{{ benefitValue(b) }}</b>
-            <h2>{{ b.name }}</h2>
-            <p *ngIf="b.category">{{ b.category }}</p>
-            <span class="mcp-avail" *ngIf="availabilityLabel(b) as label">
-              <i *ngIf="b.available === true"></i>{{ label }}
-            </span>
-            <span class="mcp-limit" *ngIf="b.unlimited">استخدام غير محدود</span>
-            <div class="mcp-meter" *ngIf="!b.unlimited && b.limit != null">
-              <span>{{ b.remaining ?? 0 }} من {{ b.limit }}</span>
-              <i><em [style.width.%]="b.limit ? ((b.remaining ?? 0) / b.limit) * 100 : 0"></em></i>
-            </div>
-            <small *ngIf="b.nextAvailableAt">التجديد: {{ formatDate(b.nextAvailableAt) }}</small>
-          </article>
+        <div class="mcp-glance-branches">
+          <header>
+            <span><i class="bi bi-geo-alt" aria-hidden="true"></i> الفروع المشاركة</span>
+            <button type="button" (click)="goDetails()">عرض الكل ←</button>
+          </header>
+          <div class="mcp-branch-cards">
+            <article *ngFor="let branch of glanceBranches; trackBy: trackByIndex">
+              <i class="bi bi-shop" aria-hidden="true"></i>
+              <span>{{ branch }}</span>
+            </article>
+          </div>
         </div>
       </section>
 
-      <section class="mcp-pane" *ngIf="!needsSubscribe && memberTab === 'usage'">
+      <section class="mcp-pane mcp-only-desk mcp-desk-card" *ngIf="!needsSubscribe && memberTab === 'card'">
+        <div class="mcp-desk-card__col">
+          <div class="mcp-pvc-stage">
+            <article class="mcp-pvc mcp-pvc--member" dir="ltr" appMorningClubTilt>
+              <div class="mcp-pvc__shine"></div>
+              <img loading="lazy" decoding="async" class="mcp-pvc__watermark" src="assets/images/loya-logo-white.png" alt="" />
+              <div class="mcp-pvc__top">
+                <span class="mcp-pvc__pill"></span>
+                <b class="mcp-pvc__status">{{ statusLabel[member.subscription?.status || 'unknown'] }}</b>
+              </div>
+              <div class="mcp-pvc__center">
+                <img loading="lazy" decoding="async" class="mcp-pvc__loya" src="assets/images/loya-logo-white.png" alt="" />
+                <em>Morning Club</em>
+                <div class="mcp-pvc__partner">
+                  <span>Exclusive Partner</span>
+                  <img loading="lazy" decoding="async" src="assets/Group 73.png" alt="" />
+                </div>
+              </div>
+              <div class="mcp-pvc__member">
+                <b>{{ member.user.fullName || member.card?.holderName || 'عضو Morning Club' }}</b>
+                <div class="mcp-pvc__code" *ngIf="member.card?.number">
+                  <code>{{ member.card?.number }}</code>
+                  <button type="button" (click)="copyCode()">{{ copied ? 'Copied' : 'Copy' }}</button>
+                </div>
+                <p class="mcp-pvc__wait" *ngIf="pendingWithoutDates">تبدأ صلاحية الـ 30 يوم فور التفعيل في الفرع</p>
+                <div class="mcp-pvc__dates" *ngIf="!pendingWithoutDates">
+                  <span>من {{ formatDate(member.subscription?.startDate) }}</span>
+                  <span>إلى {{ formatDate(member.subscription?.endDate) }}</span>
+                </div>
+              </div>
+            </article>
+            <div class="mcp-pvc-stage__glow" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <aside class="mcp-status" *ngIf="isPending; else activePanel">
+          <header class="mcp-status__head">
+            <span class="mcp-status__badge">في انتظار التفعيل</span>
+            <button type="button" class="mcp-status__order" *ngIf="orderId" (click)="copyOrder()">
+              <small>رقم الطلب</small>
+              <b>#{{ orderId }}</b>
+              <em>{{ copiedOrder ? 'اتنسخ' : 'نسخ' }}</em>
+            </button>
+          </header>
+          <ol class="mcp-status__steps">
+            <li>توجه لفرع حدائق أكتوبر أو Fuel Up 2</li>
+            <li>اعرض رقم الطلب وأكمل الدفع في الفرع</li>
+            <li>اضغط تحديث الحالة ليظهر لك الـ QR ومزاياك فوراً</li>
+          </ol>
+          <div class="mcp-status__actions">
+            <button class="mcp-btn mcp-btn--primary" type="button" [disabled]="busy" (click)="refresh()">
+              <i class="mcp-spin" *ngIf="busy" aria-hidden="true"></i>
+              {{ busy ? 'جاري الفحص…' : 'تحديث الحالة' }}
+            </button>
+            <button class="mcp-btn" type="button" (click)="openBenefitsTab()">استعراض مزايا الباقة</button>
+            <a class="mcp-btn" [href]="whatsappUrl" target="_blank" rel="noopener">مراسلة واتساب</a>
+          </div>
+        </aside>
+
+        <ng-template #activePanel>
+          <aside class="mcp-status">
+            <header class="mcp-status__head">
+              <span class="mcp-status__badge mcp-status__badge--ok">{{ statusLabel[member.subscription?.status || 'unknown'] }}</span>
+              <strong>{{ member.subscription?.planName || plan?.nameAr || 'Morning Club' }}</strong>
+            </header>
+            <div class="mcp-status__days" *ngIf="daysLeft != null">
+              <b>{{ daysLeft }}</b>
+              <span>يوم متبقي</span>
+            </div>
+            <div class="mcp-status__bar" *ngIf="daysLeft != null">
+              <i [style.width.%]="progress"></i>
+            </div>
+            <div class="mcp-status__meta">
+              <div><span>البداية</span><b>{{ formatDate(member.subscription?.startDate) }}</b></div>
+              <div><span>الانتهاء</span><b>{{ formatDate(member.subscription?.endDate) }}</b></div>
+              <div><span>الفروع</span><b>{{ memberBranches }}</b></div>
+            </div>
+            <button
+              class="mcp-btn mcp-btn--primary mcp-status__qr"
+              type="button"
+              *ngIf="member.card?.number || member.card?.qrValue || member.card?.qrImage"
+              (click)="openQr()"
+            >
+              إظهار QR للكاشير
+            </button>
+          </aside>
+        </ng-template>
+      </section>
+
+      <section class="mcp-pane mcp-benefits mcp-only-desk" *ngIf="!needsSubscribe && memberTab === 'benefits'">
+        <article class="mcp-today">
+          <span class="mcp-today__chip">عرض النهاردة · {{ today.day.ar }}</span>
+          <b class="mcp-today__value" *ngIf="todayOffers.length">{{ benefitValue(todayOffers[0]) }}</b>
+          <h1>{{ todayOffers.length ? offerTitle(todayOffers[0]) : today.offer.ar }}</h1>
+          <p *ngIf="todayOffers.length && todayOffers[0].description">{{ todayOffers[0].description }}</p>
+        </article>
+
+        <ng-container *ngIf="benefits.length">
+          <header class="mcp-sec">
+            <small>كل يوم</small>
+            <h2>مزايا يومية</h2>
+          </header>
+          <div class="mcp-perkgrid">
+            <article class="mcp-perktile" *ngFor="let b of benefits; trackBy: trackByIndex">
+              <i class="bi mcp-perktile__ghost" [ngClass]="benefitIcon(b)" aria-hidden="true"></i>
+              <span class="mcp-perktile__icon" aria-hidden="true"><i class="bi" [ngClass]="benefitIcon(b)"></i></span>
+              <b>{{ benefitValue(b) }}</b>
+              <strong>{{ perkName(b) }}</strong>
+              <span class="mcp-avail" *ngIf="availabilityLabel(b) as label">
+                <i *ngIf="b.available === true"></i>{{ label }}
+              </span>
+              <span class="mcp-limit" *ngIf="b.unlimited">استخدام غير محدود</span>
+              <div class="mcp-meter" *ngIf="!b.unlimited && b.limit != null">
+                <span>{{ b.remaining ?? 0 }} من {{ b.limit }}</span>
+                <i><em [style.width.%]="b.limit ? ((b.remaining ?? 0) / b.limit) * 100 : 0"></em></i>
+              </div>
+            </article>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="memberWeekOffersOrdered.length">
+          <header class="mcp-sec">
+            <small>كل يوم عرض</small>
+            <h2>عروض الأسبوع</h2>
+          </header>
+          <ol class="mcp-dayrail">
+            <li *ngFor="let b of memberWeekOffersOrdered; trackBy: trackByIndex" [class.is-today]="offerIsToday(b)">
+              <span>{{ offerDay(b) || 'عرض' }}</span>
+              <b>{{ benefitValue(b) }}</b>
+              <em>{{ dealText(b) }}</em>
+            </li>
+          </ol>
+        </ng-container>
+
+        <ng-container *ngIf="memberPackageOffers.length">
+          <header class="mcp-sec">
+            <small>أسعار الأعضاء</small>
+            <h2>عروض الباقة</h2>
+          </header>
+          <div class="mcp-packgrid">
+            <article class="mcp-pack" *ngFor="let b of memberPackageOffers; trackBy: trackByIndex">
+              <span class="mcp-pack__icon" aria-hidden="true"><i class="bi" [ngClass]="packIcon(b)"></i></span>
+              <div>
+                <strong>{{ b.name }}</strong>
+                <small *ngIf="b.category">{{ b.category }}</small>
+                <span class="mcp-limit" *ngIf="b.unlimited">استخدام غير محدود</span>
+              </div>
+              <b>{{ benefitValue(b) }}</b>
+            </article>
+          </div>
+        </ng-container>
+
+        <div class="mcp-empty" *ngIf="!memberPackageOffers.length && !memberWeekOffers.length && !benefits.length">
+          <i class="bi bi-stars" aria-hidden="true"></i>
+          <p>المزايا هتظهر هنا بعد تحميل الباقة.</p>
+        </div>
+      </section>
+
+      <section class="mcp-pane mcp-m-benefits mcp-only-mobile" *ngIf="!needsSubscribe && memberTab === 'benefits'">
+        <article class="mcp-spot" (click)="openDockQr()">
+          <div class="mcp-spot__top">
+            <span class="mcp-spot__chip">• عرض النهاردة • {{ today.day.ar }}</span>
+            <b *ngIf="todayOffers.length">{{ benefitValue(todayOffers[0]) }}</b>
+          </div>
+          <div class="mcp-spot__body">
+            <h1>{{ todayOffers.length ? offerTitle(todayOffers[0]) : today.offer.ar }}</h1>
+            <p *ngIf="todayOffers.length && todayOffers[0].description">{{ todayOffers[0].description }}</p>
+          </div>
+          <button type="button" class="mcp-spot__cta" (click)="openDockQr(); $event.stopPropagation()">
+            اضغط لإظهار الـ QR والاستفادة ←
+          </button>
+        </article>
+
+        <div class="mcp-seg" role="tablist" aria-label="تصفية مزايا اليوم">
+          <button type="button" role="tab" [class.is-on]="benefitsPane === 'daily'" [attr.aria-selected]="benefitsPane === 'daily'" (click)="setBenefitsPane('daily')">مزايا يومية</button>
+          <button type="button" role="tab" [class.is-on]="benefitsPane === 'package'" [attr.aria-selected]="benefitsPane === 'package'" (click)="setBenefitsPane('package')">عروض الباقة</button>
+          <button type="button" role="tab" [class.is-on]="benefitsPane === 'week'" [attr.aria-selected]="benefitsPane === 'week'" (click)="setBenefitsPane('week')">باقي الأسبوع</button>
+        </div>
+
+        <ng-container *ngIf="benefitsPane === 'daily'">
+          <div class="mcp-bento2" *ngIf="benefits.length; else mobileEmptyDaily">
+            <article class="mcp-ticket" *ngFor="let b of benefits; let last = last; trackBy: trackByIndex" [class.is-wide]="last && benefits.length % 2 === 1">
+              <div class="mcp-ticket__top">
+                <b>{{ benefitValue(b) }}</b>
+                <span *ngIf="b.unlimited" aria-label="استخدام غير محدود">∞</span>
+              </div>
+              <strong>{{ perkName(b) }}</strong>
+              <small *ngIf="!b.unlimited && b.limit != null">{{ b.remaining ?? 0 }} من {{ b.limit }}</small>
+            </article>
+          </div>
+          <ng-template #mobileEmptyDaily>
+            <p class="mcp-mempty">المزايا اليومية هتظهر هنا بعد تحميل الباقة.</p>
+          </ng-template>
+        </ng-container>
+
+        <ng-container *ngIf="benefitsPane === 'package'">
+          <div class="mcp-bento2" *ngIf="memberPackageOffers.length; else mobileEmptyPackage">
+            <article
+              class="mcp-ticket"
+              *ngFor="let b of memberPackageOffers; let last = last; trackBy: trackByIndex"
+              [class.is-wide]="last && memberPackageOffers.length % 2 === 1"
+            >
+              <div class="mcp-ticket__top">
+                <b>{{ benefitValue(b) }}</b>
+                <span *ngIf="b.unlimited" aria-label="استخدام غير محدود">∞</span>
+              </div>
+              <strong>{{ b.name }}</strong>
+              <small *ngIf="b.category">{{ b.category }}</small>
+            </article>
+          </div>
+          <ng-template #mobileEmptyPackage>
+            <p class="mcp-mempty">عروض الباقة هتظهر هنا بعد تحميل الباقة.</p>
+          </ng-template>
+        </ng-container>
+
+        <ng-container *ngIf="benefitsPane === 'week'">
+          <div class="mcp-days" role="tablist" aria-label="أيام الأسبوع">
+            <button
+              type="button"
+              *ngFor="let day of weekDays; trackBy: trackByIndex"
+              [class.is-on]="selectedDayId === day.id"
+              [class.is-today]="day.id === today.id"
+              (click)="selectWeekDay(day.id)"
+            >
+              {{ day.day.ar }}
+              <i *ngIf="day.id === today.id" aria-hidden="true"></i>
+            </button>
+          </div>
+          <article
+            class="mcp-daycard"
+            *ngFor="let dayId of [selectedDayId]; trackBy: trackByIndex"
+            [attr.data-day]="dayId"
+            [class.is-today]="selectedDayId === today.id"
+            (click)="selectedDayId === today.id && openDockQr()"
+          >
+            <div>
+              <span>{{ selectedWeekDay.day.ar }}</span>
+              <strong>{{ selectedWeekOffer ? dealText(selectedWeekOffer) : selectedWeekDay.offer.ar }}</strong>
+              <small *ngIf="selectedDayId === today.id">متاح الآن بالأعلى</small>
+              <small *ngIf="selectedDayId !== today.id">عرض اليوم ده</small>
+            </div>
+            <b>{{ selectedWeekOffer ? benefitValue(selectedWeekOffer) : '' }}</b>
+          </article>
+        </ng-container>
+      </section>
+
+      <section class="mcp-pane mcp-only-desk" *ngIf="!needsSubscribe && memberTab === 'usage'">
         <div class="mcp-sum">
           <div><b>{{ usageCount }}</b><span>إجمالي الاستخدامات</span></div>
           <div><b>{{ visitCount }}</b><span>عدد الزيارات</span></div>
@@ -357,29 +662,191 @@
         </ng-template>
       </section>
 
-      <section class="mcp-pane" *ngIf="!needsSubscribe && memberTab === 'account'">
-        <div class="mcp-group">
-          <div><span>الاسم</span><b>{{ member.user.fullName || '—' }}</b></div>
-          <div><span>الموبايل</span><b>{{ member.user.phoneNumber || '—' }}</b></div>
-          <div><span>الإيميل</span><b>{{ member.user.email || '—' }}</b></div>
-          <div><span>حالة الباقة</span><b>{{ statusLabel[member.subscription?.status || 'unknown'] }}</b></div>
-          <div><span>الفروع</span><b>{{ member.branches.length ? member.branches.join(' · ') : '—' }}</b></div>
+      <section class="mcp-pane mcp-m-usage mcp-only-mobile" *ngIf="!needsSubscribe && memberTab === 'usage'">
+        <div class="mcp-ubento">
+          <article class="mcp-ubento__hero">
+            <small>إجمالي الاستخدامات</small>
+            <b>{{ usageCount }}</b>
+            <i aria-hidden="true">
+              <em *ngFor="let n of [1,2,3,4,5,6]; trackBy: trackByIndex" [class.is-on]="usageCount >= n"></em>
+            </i>
+          </article>
+          <article class="mcp-ubento__tile">
+            <span><i class="bi bi-shop" aria-hidden="true"></i></span>
+            <b>{{ visitCount }}</b>
+            <small>عدد الزيارات</small>
+          </article>
+          <article class="mcp-ubento__tile mcp-ubento__tile--warm">
+            <span><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+            <b>{{ formatDate(lastVisit) }}</b>
+            <small>آخر زيارة</small>
+          </article>
         </div>
-        <div class="mcp-actions">
-          <button type="button" (click)="refresh()">تحديث بياناتي</button>
-          <button type="button" (click)="goDetails()">تصفح كل عروض Morning Club</button>
-          <a [href]="whatsappUrl" target="_blank" rel="noopener">تواصل واتساب</a>
-          <button type="button" class="is-out" (click)="logout()">تسجيل الخروج</button>
+
+        <div class="mcp-visits" *ngIf="member.details?.usage?.length; else mobileEmptyUsage">
+          <article *ngFor="let row of member.details?.usage; trackBy: trackByIndex">
+            <i class="bi bi-cup-hot" aria-hidden="true"></i>
+            <div>
+              <strong>{{ row.benefitName }}</strong>
+              <small>{{ row.branchName || 'الفرع' }} · {{ formatDate(row.date) }}</small>
+            </div>
+            <em>{{ row.statusLabel }}</em>
+          </article>
         </div>
+        <ng-template #mobileEmptyUsage>
+          <div class="mcp-mempty">
+            <span><i class="bi bi-qr-code" aria-hidden="true"></i></span>
+            <strong>أول زيارة ليك مستنياك!</strong>
+            <p>اعرض كارتك للكاشير في أي فرع مشارك وهتلاقي كل توفيرك متسجل هنا تلقائياً.</p>
+            <button type="button" (click)="openDockQr()">افتح الـ QR دلوقتي</button>
+          </div>
+        </ng-template>
+      </section>
+
+      <section class="mcp-pane mcp-account mcp-only-desk" *ngIf="!needsSubscribe && memberTab === 'account'">
+        <article class="mcp-account__pass">
+          <header class="mcp-account__pass-top">
+            <em>Morning Club</em>
+            <span class="mcp-account__live" [class.is-on]="member.subscription?.status === 'active'">
+              {{ statusLabel[member.subscription?.status || 'unknown'] }}
+            </span>
+          </header>
+
+          <div class="mcp-account__id">
+            <span class="mcp-account__avatar" aria-hidden="true">{{ (member.user.fullName || 'ع').trim().charAt(0) }}</span>
+            <div>
+              <small>عضو النادي</small>
+              <h1>{{ member.user.fullName || '—' }}</h1>
+              <p>{{ member.subscription?.planName || plan?.nameAr || 'Morning Club' }}</p>
+            </div>
+          </div>
+
+          <div class="mcp-account__meter" *ngIf="!pendingWithoutDates && daysLeft != null">
+            <div>
+              <b>{{ daysLeft }}</b>
+              <span>يوم متبقي</span>
+            </div>
+            <i aria-hidden="true"><em [style.width.%]="progress"></em></i>
+          </div>
+          <p class="mcp-account__wait" *ngIf="pendingWithoutDates">تبدأ صلاحية الـ 30 يوم فور التفعيل في الفرع</p>
+        </article>
+
+        <div class="mcp-account__reach">
+          <article>
+            <i class="bi bi-phone" aria-hidden="true"></i>
+            <div>
+              <b class="mcp-ltr">{{ member.user.phoneNumber || '—' }}</b>
+              <small>الموبايل</small>
+            </div>
+          </article>
+          <article>
+            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <div>
+              <b class="mcp-ltr">{{ member.user.email || '—' }}</b>
+              <small>الإيميل</small>
+            </div>
+          </article>
+        </div>
+
+        <div class="mcp-account__places">
+          <small>تقدر تستخدم الكارت في</small>
+          <div>
+            <span *ngFor="let branch of member.branches">{{ branch }}</span>
+            <span *ngIf="!member.branches.length">—</span>
+          </div>
+        </div>
+
+        <div class="mcp-account__dock">
+          <button type="button" [disabled]="busy" (click)="refresh()">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            <span>{{ busy ? 'جاري التحديث' : 'تحديث' }}</span>
+          </button>
+          <button type="button" (click)="goDetails()">
+            <i class="bi bi-stars" aria-hidden="true"></i>
+            <span>العروض</span>
+          </button>
+          <a [href]="whatsappUrl" target="_blank" rel="noopener">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+            <span>واتساب</span>
+          </a>
+        </div>
+
+        <button type="button" class="mcp-account__out mcp-only-mobile" (click)="logout()">تسجيل الخروج</button>
+      </section>
+
+      <section class="mcp-pane mcp-m-account mcp-only-mobile" *ngIf="!needsSubscribe && memberTab === 'account'">
+        <article class="mcp-profile">
+          <span class="mcp-profile__avatar" aria-hidden="true">{{ memberInitials }}</span>
+          <div>
+            <h1>{{ member.user.fullName || 'عضو Morning Club' }}</h1>
+            <b [class.is-on]="member.subscription?.status === 'active'">
+              • {{ member.subscription?.status === 'active' ? 'عضو نشط' : statusLabel[member.subscription?.status || 'unknown'] }} — Morning Club
+            </b>
+          </div>
+        </article>
+
+        <div class="mcp-quick">
+          <button type="button" [disabled]="busy" (click)="refresh()">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            <span>تحديث بياناتي</span>
+          </button>
+          <button type="button" (click)="goDetails()">
+            <i class="bi bi-stars" aria-hidden="true"></i>
+            <span>عروض النادي</span>
+          </button>
+          <a [href]="whatsappUrl" target="_blank" rel="noopener">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i>
+            <span>واتساب الدعم</span>
+          </a>
+        </div>
+
+        <div class="mcp-plist">
+          <div>
+            <span>الموبايل</span>
+            <b class="mcp-ltr" dir="ltr">{{ member.user.phoneNumber || '—' }}</b>
+            <button type="button" *ngIf="member.user.phoneNumber" (click)="copyPhone()">{{ copiedPhone ? 'اتنسخ' : 'نسخ' }}</button>
+          </div>
+          <div>
+            <span>الإيميل</span>
+            <b class="mcp-ltr" dir="ltr">{{ member.user.email || '—' }}</b>
+          </div>
+          <div class="mcp-plist__branches">
+            <span>الفروع</span>
+            <div class="mcp-branch-cards">
+              <article *ngFor="let branch of glanceBranches; trackBy: trackByIndex">
+                <i class="bi bi-shop" aria-hidden="true"></i>
+                <span>{{ branch }}</span>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="mcp-logout" (click)="logout()">
+          <i class="bi bi-box-arrow-left" aria-hidden="true"></i>
+          تسجيل الخروج
+        </button>
       </section>
     </ng-container>
   </main>
 
-  <nav class="mcp-tabs" *ngIf="session && !needsSubscribe" aria-label="عضوية Morning Club">
-    <button type="button" [class.is-on]="memberTab === 'card'" (click)="memberTab = 'card'"><i class="bi bi-credit-card-2-front"></i>كارتي</button>
-    <button type="button" [class.is-on]="memberTab === 'benefits'" (click)="memberTab = 'benefits'"><i class="bi bi-stars"></i>مزايا اليوم</button>
-    <button type="button" [class.is-on]="memberTab === 'usage'" (click)="memberTab = 'usage'"><i class="bi bi-clock-history"></i>استهلاكي</button>
-    <button type="button" [class.is-on]="memberTab === 'account'" (click)="memberTab = 'account'"><i class="bi bi-person"></i>حسابي</button>
+  <nav class="mcp-tabs" *ngIf="session && !needsSubscribe" [class.is-qr]="qrOpen" aria-label="عضوية Morning Club">
+    <div class="mcp-dock">
+      <button type="button" [class.is-on]="memberTab === 'card'" (click)="setMemberTab('card')">
+        <i class="bi bi-credit-card-2-front"></i><span>كارتي</span>
+      </button>
+      <button type="button" [class.is-on]="memberTab === 'benefits'" (click)="setMemberTab('benefits')">
+        <i class="bi bi-stars"></i><span>مزايا اليوم</span>
+      </button>
+      <button type="button" [class.is-on]="memberTab === 'usage'" (click)="setMemberTab('usage')">
+        <i class="bi bi-clock-history"></i><span>استهلاكي</span>
+      </button>
+      <button type="button" [class.is-on]="memberTab === 'account'" (click)="setMemberTab('account')">
+        <i class="bi bi-person"></i><span>حسابي</span>
+      </button>
+    </div>
+    <button type="button" class="mcp-dock__qr" (click)="openDockQr()" aria-label="إظهار QR للكاشير">
+      <i class="bi bi-qr-code" aria-hidden="true"></i>
+    </button>
   </nav>
 
   <div class="mcp-scrim" *ngIf="!session && !booting && drawerOpen" (click)="drawerOpen = false"></div>
@@ -451,7 +918,7 @@
     </div>
   </aside>
 
-  <div class="mcp-sheet" *ngIf="qrOpen" (click)="qrOpen = false">
+  <div class="mcp-sheet" *ngIf="qrOpen" (click)="closeQr()">
     <div
       class="mcp-sheet__panel"
       (click)="$event.stopPropagation()"
@@ -462,7 +929,8 @@
       <p>اعرض الكود للكاشير</p>
       <img loading="lazy" decoding="async" *ngIf="qrImage" [src]="qrImage" alt="QR عضوية Morning Club" width="280" height="280" />
       <strong>{{ session?.card?.number }}</strong>
-      <button class="mcp-btn" type="button" (click)="qrOpen = false">إغلاق</button>
+      <button class="mcp-btn" type="button" (click)="closeQr()">إغلاق</button>
     </div>
   </div>
+
 </div>
