@@ -1007,7 +1007,12 @@ export class MorningClubPassComponent implements OnInit, AfterViewChecked, OnDes
 
   formatDate(value: string | null | undefined): string {
     if (!value) return '—';
-    return new Date(value).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    const date = match
+      ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+      : new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   goDetails(): void {
